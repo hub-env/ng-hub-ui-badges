@@ -1,8 +1,22 @@
 /**
  * Built-in semantic colour families backed by the design-system
  * `--hub-sys-color-*` tokens.
+ *
+ * The list mirrors the nine canonical accents registered by the badge
+ * stylesheet (`primary, secondary, success, danger, warning, info` plus the
+ * neutral `neutral, light, dark` greys), so the type documents exactly the
+ * colours that work out of the box.
  */
-export type HubBadgeBuiltinColor = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
+export type HubBadgeBuiltinColor =
+	| 'primary'
+	| 'secondary'
+	| 'success'
+	| 'danger'
+	| 'warning'
+	| 'info'
+	| 'neutral'
+	| 'light'
+	| 'dark';
 
 /**
  * Semantic colour name accepted by the badge primitives.
@@ -30,11 +44,7 @@ export type HubBadgeSize = 'xs' | 'sm' | 'md' | 'lg';
 export type HubBadgeShape = 'pill' | 'rounded' | 'square';
 
 /**
- * Flow direction supported by `hub-badge-group`.
+ * Corner placement of the overlay status dot (`dotOverlay`), expressed on the
+ * logical block/inline axes so it follows the writing direction.
  */
-export type HubBadgeGroupDirection = 'row' | 'column';
-
-/**
- * Cross-axis alignment options supported by `hub-badge-group`.
- */
-export type HubBadgeGroupAlign = 'start' | 'center' | 'end' | 'stretch';
+export type HubBadgeOverlayPlacement = 'top-end' | 'top-start' | 'bottom-end' | 'bottom-start';

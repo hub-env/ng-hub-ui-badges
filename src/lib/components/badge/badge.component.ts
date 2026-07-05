@@ -1,11 +1,13 @@
 import {
 	afterNextRender,
+	booleanAttribute,
 	ChangeDetectionStrategy,
 	Component,
 	computed,
 	effect,
 	ElementRef,
 	HostBinding,
+	HostListener,
 	inject,
 	input,
 	OnDestroy,
@@ -15,7 +17,7 @@ import {
 	ViewEncapsulation
 } from '@angular/core';
 import { HUB_BADGE_TOOLTIP_ADAPTER, HubBadgeTooltipHandle } from '../../badge-tooltip';
-import { HubBadgeColor, HubBadgeShape, HubBadgeSize, HubBadgeVariant } from '../../models/badge.types';
+import { HubBadgeColor, HubBadgeOverlayPlacement, HubBadgeShape, HubBadgeSize, HubBadgeVariant } from '../../models/badge.types';
 
 /**
  * Semantic badge primitive for compact statuses, counters, labels and removable
@@ -75,8 +77,34 @@ export class HubBadgeComponent implements OnDestroy {
 	 */
 	readonly tooltip = input('');
 
+	/**
+	 * Turns the badge into an interactive toggle: the host exposes
+	 * `role="button"` and a keyboard tab stop, and activating it emits
+	 * {@link selected}. Purely additive — off by default.
+	 */
+	readonly interactive = input(false, { transform: booleanAttribute });
+
+	/**
+	 * Reflects the pressed/selected state of an {@link interactive} badge,
+	 * toggling `.hub-badge--active` (which reads `--hub-badge-active-bg`) and the
+	 * `aria-pressed` attribute.
+	 */
+	readonly active = input(false, { transform: booleanAttribute });
+
+	/**
+	 * Renders the status dot as an overlay pinned to a corner of the badge shell
+	 * (via `--hub-badge-overlay-offset`) instead of the inline leading dot.
+	 */
+	readonly dotOverlay = input(false, { transform: booleanAttribute });
+
+	/** Corner the overlay dot is pinned to when {@link dotOverlay} is enabled. */
+	readonly dotPlacement = input<HubBadgeOverlayPlacement>('top-end');
+
 	/** Emits when the dismiss button is activated. */
 	readonly removed = output<void>();
+
+	/** Emits when an {@link interactive} badge is activated (click / Enter / Space). */
+	readonly selected = output<void>();
 
 	/** Reference to the clipping content wrapper, used to detect truncation. */
 	private readonly contentRef = viewChild<ElementRef<HTMLElement>>('content');
@@ -138,10 +166,35 @@ export class HubBadgeComponent implements OnDestroy {
 			`hub-badge--${this.shape()}`,
 			this.dot() ? 'hub-badge--dot' : '',
 			this.removable() ? 'hub-badge--removable' : '',
-			this.disabled() ? 'hub-badge--disabled' : ''
+			this.disabled() ? 'hub-badge--disabled' : '',
+			this.interactive() ? 'hub-badge--interactive' : '',
+			this.interactive() && this.active() ? 'hub-badge--active' : '',
+			this.dotOverlay() ? 'hub-badge--dot-overlay' : '',
+			this.dotOverlay() ? `hub-badge--overlay-${this.dotPlacement()}` : ''
 		]
 			.filter(Boolean)
 			.join(' ');
+	}
+
+	/** Exposes the ARIA button role only while the badge is interactive. */
+	@HostBinding('attr.role')
+	protected get roleAttr(): string | null {
+		return this.interactive() ? 'button' : null;
+	}
+
+	/** Keyboard tab stop for interactive badges (removed while disabled). */
+	@HostBinding('attr.tabindex')
+	protected get tabIndexAttr(): string | null {
+		if (!this.interactive()) {
+			return null;
+		}
+		return this.disabled() ? '-1' : '0';
+	}
+
+	/** Reflects the toggle state to assistive tech for interactive badges. */
+	@HostBinding('attr.aria-pressed')
+	protected get ariaPressedAttr(): string | null {
+		return this.interactive() ? String(this.active()) : null;
 	}
 
 	/** Semantic colour name exposed as a data attribute for SCSS variant rules. */
@@ -170,6 +223,36 @@ export class HubBadgeComponent implements OnDestroy {
 		}
 
 		this.removed.emit();
+	}
+
+	/**
+	 * Emits {@link selected} when an interactive badge is clicked. Clicks landing
+	 * on the dismiss button are ignored so removal never doubles as a toggle.
+	 */
+	@HostListener('click', ['$event'])
+	protected handleHostClick(event: MouseEvent): void {
+		if (!this.interactive() || this.disabled()) {
+			return;
+		}
+		if ((event.target as HTMLElement | null)?.closest('.hub-badge__remove')) {
+			return;
+		}
+		this.selected.emit();
+	}
+
+	/**
+	 * Activates an interactive badge with the keyboard, mirroring native button
+	 * semantics (Enter and Space).
+	 */
+	@HostListener('keydown', ['$event'])
+	protected handleHostKeydown(event: KeyboardEvent): void {
+		if (!this.interactive() || this.disabled()) {
+			return;
+		}
+		if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+			event.preventDefault();
+			this.selected.emit();
+		}
 	}
 
 	/**

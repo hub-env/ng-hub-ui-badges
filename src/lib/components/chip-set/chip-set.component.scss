@@ -1,0 +1,10 @@
+:where(.hub-chip-set) {
+	--hub-chip-set-gap: var(--hub-ref-space-2, 0.5rem);
+}
+
+.hub-chip-set {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hub-chip-set-gap);
+}

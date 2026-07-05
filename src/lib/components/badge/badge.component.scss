@@ -15,17 +15,14 @@
 // path never touches the @each.
 :where(.hub-badge) {
 	--hub-badge-accent: var(--hub-sys-color-primary, #0d6efd);
-	--hub-badge-accent-emphasis: color-mix(in oklch, var(--hub-badge-accent) 80%, var(--hub-sys-color-ink, #212529));
-	--hub-badge-accent-subtle: color-mix(in oklch, var(--hub-badge-accent) 12%, var(--hub-sys-surface-page, #fff));
-	--hub-badge-accent-border: color-mix(in oklch, var(--hub-badge-accent) 35%, var(--hub-sys-surface-page, #fff));
-	// Contrast / on-color: grayscale flip driven by the accent's own lightness.
-	// Dark accents (L < .62) resolve to white text; light accents to near-black.
-	--hub-badge-accent-on: oklch(from var(--hub-badge-accent) clamp(0, (0.62 - l) * 1000, 1) 0 h);
+	// Runtime-derived role family (-emphasis / -subtle / -border / -on) shared
+	// with hub-chip through the single `hub-badge-accent-family` mixin.
+	@include badge.hub-badge-accent-family();
 	--hub-badge-bg: var(--hub-badge-accent);
 	--hub-badge-color: var(--hub-badge-accent-on);
 	--hub-badge-border-color: var(--hub-badge-accent);
 	--hub-badge-dot-color: currentColor;
-	--hub-badge-font-family: var(--hub-ref-font-family-base, inherit);
+	--hub-badge-font-family: var(--hub-ref-font-family-base, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
 	--hub-badge-font-size: var(--hub-ref-font-size-sm, 0.875rem);
 	--hub-badge-font-weight: var(--hub-ref-font-weight-semibold, 600);
 	--hub-badge-line-height: 1;
@@ -45,6 +42,10 @@
 	--hub-badge-focus-ring-width: var(--hub-sys-focus-ring-width, 0.25rem);
 	--hub-badge-focus-ring-color: var(--hub-sys-focus-ring-color, rgba(13, 110, 253, 0.25));
 	--hub-badge-transition: var(--hub-sys-transition-base, all 0.2s ease-in-out);
+	// Emphasised background used while the badge is `active` (interactive toggle).
+	--hub-badge-active-bg: var(--hub-badge-accent-emphasis);
+	// Inset of the overlay status dot from the badge corner (both logical axes).
+	--hub-badge-overlay-offset: -0.25rem;
 }
 
 // Known-variant accent assignment (closed set, 9 canonical variants).
@@ -220,4 +221,59 @@
 
 .hub-badge--disabled {
 	opacity: 0.7;
+}
+
+// ── Interactive toggle ────────────────────────────────────────────────────
+// Opt-in with `interactive`: the host becomes a role=button and emits `selected`.
+.hub-badge--interactive {
+	cursor: pointer;
+	user-select: none;
+}
+
+.hub-badge--interactive:focus-visible {
+	outline: 0;
+	box-shadow: 0 0 0 var(--hub-badge-focus-ring-width) var(--hub-badge-focus-ring-color);
+}
+
+.hub-badge--interactive.hub-badge--disabled {
+	cursor: not-allowed;
+}
+
+// Pressed / selected state — reads the dedicated active background slot.
+.hub-badge--active {
+	--hub-badge-bg: var(--hub-badge-active-bg);
+	--hub-badge-color: var(--hub-badge-accent-on);
+	--hub-badge-border-color: var(--hub-badge-active-bg);
+}
+
+// ── Overlay status dot ────────────────────────────────────────────────────
+// Distinct from the inline leading dot: absolutely positions the dot at a
+// corner of the badge shell. The placement modifier picks the corner.
+.hub-badge--dot-overlay {
+	position: relative;
+}
+
+.hub-badge--dot-overlay .hub-badge__dot {
+	position: absolute;
+	z-index: 1;
+}
+
+.hub-badge--overlay-top-end .hub-badge__dot {
+	inset-block-start: var(--hub-badge-overlay-offset);
+	inset-inline-end: var(--hub-badge-overlay-offset);
+}
+
+.hub-badge--overlay-top-start .hub-badge__dot {
+	inset-block-start: var(--hub-badge-overlay-offset);
+	inset-inline-start: var(--hub-badge-overlay-offset);
+}
+
+.hub-badge--overlay-bottom-end .hub-badge__dot {
+	inset-block-end: var(--hub-badge-overlay-offset);
+	inset-inline-end: var(--hub-badge-overlay-offset);
+}
+
+.hub-badge--overlay-bottom-start .hub-badge__dot {
+	inset-block-end: var(--hub-badge-overlay-offset);
+	inset-inline-start: var(--hub-badge-overlay-offset);
 }

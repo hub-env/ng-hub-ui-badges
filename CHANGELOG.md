@@ -1,3 +1,25 @@
+## [23.0.0] - 2026-07-06
+
+### Removed
+
+- **BREAKING — `HubBadgeGroupComponent` (`<hub-badge-group>`) removed.** It was a purely presentational flex wrapper whose four inputs (`direction` / `align` / `gap` / `wrap`) mapped 1:1 to CSS, redundant with the standard flex utilities the library already ships. Arrange badges with `<div class="d-flex flex-wrap gap-2">` (add `flex-column` / `align-items-*` as needed). The `HubBadgeGroupDirection` / `HubBadgeGroupAlign` types and the internal `--hub-badge-group-gap` / `--hub-badge-group-align` tokens are gone too.
+
+### Added
+
+- **`hub-chip` + `hub-chip-set` — interactive filter-chip primitives.** `hub-chip` is a togglable, optionally removable tag that reuses the badge accent contract for its colours (it points the shared `--hub-badge-accent` slot from its `color` input and derives every surface from that family via the new `hub-badge-accent-family` mixin). It exposes `selected` (two-way `model`), `value`, `color`, `disabled`, `removable`, `removeLabel` inputs and `selectedChange` / `removed` / `chipClick` outputs, projects a leading icon/avatar through `[hubChipLeading]`, and behaves as a `role="button"` toggle with `aria-pressed` and Space/Enter support. `hub-chip-set` groups chips with `selectionMode` (`'single' | 'multiple'`) and a two-way `value` model, deselecting siblings in single mode. New tokens: `--hub-chip-bg`, `--hub-chip-color`, `--hub-chip-border-color`, `--hub-chip-selected-bg`, `--hub-chip-selected-color`, `--hub-chip-hover-bg`, `--hub-chip-gap`, `--hub-chip-focus-ring` (plus the shell tokens `--hub-chip-font-family/-size/-weight`, `--hub-chip-padding-x/-y`, `--hub-chip-border-width/-radius`, `--hub-chip-focus-ring-width`, `--hub-chip-transition` and `--hub-chip-set-gap`).
+- **Interactive badges.** New `interactive` input turns a badge into a `role="button"` toggle with a keyboard tab stop that emits the new `selected` output on click / Enter / Space, and an `active` input toggles the pressed state (`.hub-badge--active`, `aria-pressed`) reading the new `--hub-badge-active-bg` slot. All default-off and additive.
+- **Overlay status dot.** New `dotOverlay` input renders the status dot absolutely positioned at a badge corner (distinct from the existing inline leading dot), with a `dotPlacement` input (`'top-end' | 'top-start' | 'bottom-end' | 'bottom-start'`) and the new `--hub-badge-overlay-offset` token controlling the corner inset.
+- **`neutral`, `light` and `dark` documented as built-in colours.** `HubBadgeBuiltinColor` now lists all nine canonical accents the stylesheet already registers, so the type matches the runtime.
+- **Designed bg/fg pair registration.** `hub-badge-variant-rules($type, $accent, $bg, $fg, $border, $subtle)` gained optional `$bg` / `$fg` / `$border` / `$subtle` overrides: pass any of them to pin the corresponding final slot for a variant; omit them to keep today's runtime derivation. Fully backward compatible.
+- **`hub-badge-accent-family` mixin.** Exposes the runtime-derived accent role family (`-emphasis` / `-subtle` / `-border` / `-on`) as a single shared mixin, now included by both `hub-badge` and `hub-chip` so the colour derivation lives in one place.
+
+## [22.4.1] - 2026-07-02
+
+### Fixed
+
+- CSS variable fallbacks realigned to the ds light defaults (`--hub-ref-font-family-base`: `inherit` → `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`); fallbacks only apply when ng-hub-ui-ds is not loaded.
+- Docs: `docs/css-variables-reference.md` default values resynchronized with the actual code declarations (now guarded by the repo-level `tokens-parity` check F).
+
 ## [22.4.0] - 2026-06-29
 
 ### Added

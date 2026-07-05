@@ -51,7 +51,6 @@ Esta librería forma parte del ecosistema **Hub UI**:
 - Seis colores semánticos integrados más nombres semánticos personalizados.
 - Escala de tamaños `xs`–`lg` y formas `pill`, `rounded`, `square`.
 - Dot de estado opcional y acción de cierre accesible; los iconos se proyectan como contenido.
-- `HubBadgeGroupComponent` para filas con wrap y composiciones apiladas.
 - Mixins SCSS públicos en `ng-hub-ui-badges/styles` para registrar colores semánticos personalizados.
 
 ## Instalación
@@ -74,18 +73,18 @@ npm install ng-hub-ui-ds
 
 ```typescript
 import { Component } from '@angular/core';
-import { HubBadgeComponent, HubBadgeGroupComponent } from 'ng-hub-ui-badges';
+import { HubBadgeComponent } from 'ng-hub-ui-badges';
 
 @Component({
 	standalone: true,
-	imports: [HubBadgeComponent, HubBadgeGroupComponent],
+	imports: [HubBadgeComponent],
 	template: `
-		<hub-badge-group>
+		<div class="d-flex flex-wrap gap-2 align-items-center">
 			<hub-badge color="success" [dot]="true">Online</hub-badge>
 			<hub-badge variant="soft" color="danger" [removable]="true" removeLabel="Quitar filtro urgente">
 				Urgente
 			</hub-badge>
-		</hub-badge-group>
+		</div>
 	`
 })
 export class ExampleComponent {}
@@ -105,8 +104,18 @@ export class ExampleComponent {}
 | `removable` | `boolean` | `false` |
 | `removeLabel` | `string` | `'Remove badge'` |
 | `disabled` | `boolean` | `false` |
+| `tooltip` | `string` | `''` |
+| `interactive` | `boolean` | `false` |
+| `active` | `boolean` | `false` |
+| `dotOverlay` | `boolean` | `false` |
+| `dotPlacement` | `HubBadgeOverlayPlacement` | `'top-end'` |
 
-Output: `removed`.
+Outputs: `removed`, `selected` (se emite al hacer clic / Enter / Espacio cuando `interactive`).
+
+Activa `interactive` para convertir el badge en un toggle `role="button"`; combínalo con
+`active` para reflejar el estado pulsado (`--hub-badge-active-bg`). `dotOverlay` fija el punto
+de estado en una esquina (`dotPlacement`, desplazamiento vía `--hub-badge-overlay-offset`) en
+lugar del punto en línea.
 
 El icono no es un input: proyéctalo como contenido junto a la etiqueta. El layout interno
 (`--hub-badge-gap`, `--hub-badge-direction`, `--hub-badge-align`) los mantiene alineados:
@@ -115,14 +124,37 @@ El icono no es un input: proyéctalo como contenido junto a la etiqueta. El layo
 <hub-badge color="danger"><i class="fa-solid fa-bell"></i> 5 alertas</hub-badge>
 ```
 
-### `HubBadgeGroupComponent`
+> Distribuye los badges con las utilidades flex estándar — `<div class="d-flex flex-wrap gap-2">` — en vez de un componente dedicado.
+
+### `HubChipComponent`
+
+Chip de filtro interactivo y conmutable. Reutiliza el contrato de acento del badge para sus colores.
 
 | Input | Tipo | Por defecto |
 |---|---|---|
-| `direction` | `'row' \| 'column'` | `'row'` |
-| `align` | `'start' \| 'center' \| 'end' \| 'stretch'` | `'center'` |
-| `gap` | `string` | `'0.5rem'` |
-| `wrap` | `boolean` | `true` |
+| `selected` | `boolean` (`model` bidireccional) | `false` |
+| `value` | `unknown` | — |
+| `color` | `HubBadgeColor` | `'primary'` |
+| `disabled` | `boolean` | `false` |
+| `removable` | `boolean` | `false` |
+| `removeLabel` | `string` | `'Remove chip'` |
+
+Outputs: `selectedChange`, `removed`, `chipClick`.
+
+Proyecta un icono o avatar mediante el slot `[hubChipLeading]`; la etiqueta es el contenido
+por defecto. El chip es un toggle `role="button"` con `aria-pressed` y Espacio/Enter.
+
+### `HubChipSetComponent`
+
+Agrupa chips en un conjunto de selección única o múltiple.
+
+| Input | Tipo | Por defecto |
+|---|---|---|
+| `selectionMode` | `'single' \| 'multiple'` | `'single'` |
+| `value` | `unknown` (`model` bidireccional) | — |
+
+En modo `single`, `value` contiene el `value` del chip seleccionado; en modo `multiple`,
+el array de valores seleccionados. Seleccionar un chip en modo `single` deselecciona a sus hermanos.
 
 ## Colores semánticos personalizados
 
@@ -167,8 +199,9 @@ fija cada rol a ella. Ejecútalo dentro de un selector que apunte a `.hub-badge`
 
 ### 3. `hub-badge-variant-rules` — valores explícitos
 
-Para fijar los colores de los roles sin declarar la familia de tokens, pásalos directamente.
-Proporciona cada rol que quieras controlar:
+Para registrar una variante fijando uno o varios slots de rol **finales** a un valor diseñado,
+pasa los overrides opcionales. Lo que omitas conserva la derivación automática en runtime, así
+que es retrocompatible con la forma de solo acento:
 
 ```scss
 @use 'ng-hub-ui-badges/styles' as hub;
@@ -177,10 +210,10 @@ Proporciona cada rol que quieras controlar:
 	@include hub.hub-badge-variant-rules(
 		'brand',
 		$accent: #7c3aed,
-		$accent-emphasis: #5b21b6,
-		$accent-subtle: #ede9fe,
-		$accent-border: #c4b5fd,
-		$accent-contrast: #fff
+		$bg: #ede9fe, // --hub-badge-bg
+		$fg: #5b21b6, // --hub-badge-color
+		$border: #c4b5fd, // --hub-badge-border-color
+		$subtle: #ede9fe // --hub-badge-accent-subtle
 	);
 }
 ```
