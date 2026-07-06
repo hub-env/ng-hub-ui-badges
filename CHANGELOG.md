@@ -1,4 +1,6 @@
-## [23.0.0] - 2026-07-06
+## [22.5.0] - 2026-07-06
+
+> Renumbered from the mis-published `23.0.0`: the ecosystem's major version tracks the supported Angular major (`22`), so this breaking-inclusive release ships as a **minor** bump. `23.0.0` is deprecated on npm and points here — install `^22.5.0`.
 
 ### Removed
 
