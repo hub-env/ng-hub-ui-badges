@@ -1,0 +1,81 @@
+// ─────────────────────────────────────────────────────────────────────────
+// hub-badge-theme — one-call token theming for `<hub-badge>` (and `<hub-chip>`)
+// ─────────────────────────────────────────────────────────────────────────
+//
+// Override the key `--hub-badge-*` design tokens in a single include. Every
+// parameter is OPTIONAL and defaults to `null`: only the parameters you pass are
+// emitted, so the rest keep the component defaults. Token-based and self-contained.
+//
+// `$accent` re-bases the shared accent slot (`--hub-badge-accent`), from which the
+// role family — and `<hub-chip>`, which reuses the same contract — derive. Use the
+// variant-registration mixins (`hub-badge-variant-rules` / `hub-badge-color-rules`)
+// to register a NEW named accent; use this mixin to tune the shell on a selector.
+//
+// @example
+//
+//   @use 'ng-hub-ui-badges/styles' as *;
+//
+//   .brand-badge {
+//     @include hub-badge-theme($accent: var(--hub-sys-color-brand), $border-radius: 0.25rem);
+//   }
+//
+// scss-docs-start hub-badge-theme
+@mixin hub-badge-theme(
+	// ── Colour ──
+	$accent: null,          // semantic accent slot (drives the derived role family)
+	$bg: null,              // final badge background
+	$color: null,           // final text colour
+	$border-color: null,    // final border colour
+	// ── Shape ──
+	$border-radius: null,
+	$border-width: null,
+	// ── Density / spacing ──
+	$padding-x: null,
+	$padding-y: null,
+	$gap: null,
+	// ── Typography ──
+	$font-size: null,
+	$font-weight: null
+) {
+	// Colour
+	@if $accent != null {
+		--hub-badge-accent: #{$accent};
+	}
+	@if $bg != null {
+		--hub-badge-bg: #{$bg};
+	}
+	@if $color != null {
+		--hub-badge-color: #{$color};
+	}
+	@if $border-color != null {
+		--hub-badge-border-color: #{$border-color};
+	}
+
+	// Shape
+	@if $border-radius != null {
+		--hub-badge-border-radius: #{$border-radius};
+	}
+	@if $border-width != null {
+		--hub-badge-border-width: #{$border-width};
+	}
+
+	// Density / spacing
+	@if $padding-x != null {
+		--hub-badge-padding-x: #{$padding-x};
+	}
+	@if $padding-y != null {
+		--hub-badge-padding-y: #{$padding-y};
+	}
+	@if $gap != null {
+		--hub-badge-gap: #{$gap};
+	}
+
+	// Typography
+	@if $font-size != null {
+		--hub-badge-font-size: #{$font-size};
+	}
+	@if $font-weight != null {
+		--hub-badge-font-weight: #{$font-weight};
+	}
+}
+// scss-docs-end hub-badge-theme

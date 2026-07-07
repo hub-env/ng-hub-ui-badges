@@ -6,8 +6,6 @@ import {
 	computed,
 	effect,
 	ElementRef,
-	HostBinding,
-	HostListener,
 	inject,
 	input,
 	OnDestroy,
@@ -16,6 +14,7 @@ import {
 	viewChild,
 	ViewEncapsulation
 } from '@angular/core';
+import { resolveHubAccent } from 'ng-hub-ui-utils';
 import { HUB_BADGE_TOOLTIP_ADAPTER, HubBadgeTooltipHandle } from '../../badge-tooltip';
 import { HubBadgeColor, HubBadgeOverlayPlacement, HubBadgeShape, HubBadgeSize, HubBadgeVariant } from '../../models/badge.types';
 
@@ -43,7 +42,15 @@ import { HubBadgeColor, HubBadgeOverlayPlacement, HubBadgeShape, HubBadgeSize, H
 	// exact same selector shape. Emulated encapsulation would scope the host rules away.
 	encapsulation: ViewEncapsulation.None,
 	host: {
-		class: 'hub-badge'
+		class: 'hub-badge',
+		'[class]': 'hostClass',
+		'[attr.role]': 'roleAttr',
+		'[attr.tabindex]': 'tabIndexAttr',
+		'[attr.aria-pressed]': 'ariaPressedAttr',
+		'[attr.data-variant]': 'variantAttr',
+		'[style.--hub-badge-accent]': 'accentVar',
+		'(click)': 'handleHostClick($event)',
+		'(keydown)': 'handleHostKeydown($event)'
 	}
 })
 export class HubBadgeComponent implements OnDestroy {
@@ -158,7 +165,6 @@ export class HubBadgeComponent implements OnDestroy {
 	}
 
 	/** Host CSS classes computed from the signal inputs. */
-	@HostBinding('class')
 	protected get hostClass(): string {
 		return [
 			`hub-badge--${this.variant()}`,
@@ -177,13 +183,11 @@ export class HubBadgeComponent implements OnDestroy {
 	}
 
 	/** Exposes the ARIA button role only while the badge is interactive. */
-	@HostBinding('attr.role')
 	protected get roleAttr(): string | null {
 		return this.interactive() ? 'button' : null;
 	}
 
 	/** Keyboard tab stop for interactive badges (removed while disabled). */
-	@HostBinding('attr.tabindex')
 	protected get tabIndexAttr(): string | null {
 		if (!this.interactive()) {
 			return null;
@@ -192,25 +196,26 @@ export class HubBadgeComponent implements OnDestroy {
 	}
 
 	/** Reflects the toggle state to assistive tech for interactive badges. */
-	@HostBinding('attr.aria-pressed')
 	protected get ariaPressedAttr(): string | null {
 		return this.interactive() ? String(this.active()) : null;
 	}
 
 	/** Semantic colour name exposed as a data attribute for SCSS variant rules. */
-	@HostBinding('attr.data-variant')
 	protected get variantAttr(): string {
 		return this.color();
 	}
 
 	/**
 	 * The single semantic accent consumed by the stylesheet.
-	 * Exact built-in colour roles are still refined in SCSS; custom colours fall
-	 * back to the generic open-set derivation.
+	 *
+	 * Accepts ANY colour: a bareword (a built-in semantic name, a host-registered
+	 * accent or a CSS named colour) resolves to its `--hub-sys-color-<name>` token
+	 * with the bareword itself as the raw fallback, so unregistered names still
+	 * paint; a literal (`#hex`, `rgb()`, `oklch()`, `var(...)`) is passed through
+	 * unchanged. Exact built-in colour roles are still refined in SCSS.
 	 */
-	@HostBinding('style.--hub-badge-accent')
-	protected get accentVar(): string {
-		return `var(--hub-sys-color-${this.color()}, var(--hub-sys-color-primary, #0d6efd))`;
+	protected get accentVar(): string | null {
+		return resolveHubAccent(this.color());
 	}
 
 	/**
@@ -229,7 +234,6 @@ export class HubBadgeComponent implements OnDestroy {
 	 * Emits {@link selected} when an interactive badge is clicked. Clicks landing
 	 * on the dismiss button are ignored so removal never doubles as a toggle.
 	 */
-	@HostListener('click', ['$event'])
 	protected handleHostClick(event: MouseEvent): void {
 		if (!this.interactive() || this.disabled()) {
 			return;
@@ -244,7 +248,6 @@ export class HubBadgeComponent implements OnDestroy {
 	 * Activates an interactive badge with the keyboard, mirroring native button
 	 * semantics (Enter and Space).
 	 */
-	@HostListener('keydown', ['$event'])
 	protected handleHostKeydown(event: KeyboardEvent): void {
 		if (!this.interactive() || this.disabled()) {
 			return;

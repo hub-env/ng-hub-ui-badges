@@ -1,3 +1,15 @@
+## [22.6.0] - 2026-07-07
+
+### Added
+
+- **`hub-badge-theme(...)` mixin** — one-call token theming for `<hub-badge>` / `<hub-chip>`: `accent` (drives the shared role family) plus the shell tokens (`bg`, `color`, `border-color`, `border-radius`, `border-width`, `padding-x/-y`, `gap`, `font-size`, `font-weight`). Null-defaulted and additive; the existing variant-registration API (`hub-badge-variant-rules` / `hub-badge-color-rules`) stays for registering new named accents. `@use 'ng-hub-ui-badges/styles' as *;`.
+
+### Changed
+
+- **`<hub-badge>` / `<hub-chip>` `[color]` accepts ANY colour.** On top of the built-in semantic accents, the input now also accepts a **registered custom accent** and a **literal colour** (`#ff0000`, `rgb(...)`, `oklch(...)`, a CSS named colour), resolved through the shared `resolveHubAccent` helper (imported from `ng-hub-ui-utils`): a bareword becomes `var(--hub-sys-color-<name>, <name>)`; a literal is used as-is. The single `--hub-<comp>-accent` slot derives the rest of the family, so built-in colours are unchanged.
+- **Internal — host bindings moved to the `host` metadata object.** `@HostBinding` / `@HostListener` decorators were replaced by the `host` object in the component/directive metadata (Angular style guide). No public API or behaviour change.
+- Added `ng-hub-ui-utils` (`>=22.7.0`) as a peer dependency (already used at runtime; now declared).
+
 ## [22.5.0] - 2026-07-06
 
 > Renumbered from the mis-published `23.0.0`: the ecosystem's major version tracks the supported Angular major (`22`), so this breaking-inclusive release ships as a **minor** bump. `23.0.0` is deprecated on npm and points here — install `^22.5.0`.

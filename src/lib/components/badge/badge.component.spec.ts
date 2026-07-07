@@ -44,7 +44,21 @@ describe('HubBadgeComponent', () => {
 		expect(badge.className).toContain('hub-badge--rounded');
 		expect(badge.className).toContain('hub-badge--dot');
 		expect(badge.getAttribute('data-variant')).toBe('success');
-		expect(badge.style.getPropertyValue('--hub-badge-accent')).toBe('var(--hub-sys-color-success, var(--hub-sys-color-primary, #0d6efd))');
+		expect(badge.style.getPropertyValue('--hub-badge-accent')).toBe('var(--hub-sys-color-success, success)');
+	});
+
+	it('resolves a semantic colour to its sys token and passes a literal colour through unchanged', () => {
+		// Drive the input via componentRef.setInput on the component directly — mutating a plain host
+		// field would not re-run the signal binding under zoneless change detection.
+		const fixture = TestBed.configureTestingModule({ imports: [HubBadgeComponent] }).createComponent(HubBadgeComponent);
+
+		fixture.componentRef.setInput('color', 'primary');
+		fixture.detectChanges();
+		expect(fixture.nativeElement.style.getPropertyValue('--hub-badge-accent')).toBe('var(--hub-sys-color-primary, primary)');
+
+		fixture.componentRef.setInput('color', '#ff0000');
+		fixture.detectChanges();
+		expect(fixture.nativeElement.style.getPropertyValue('--hub-badge-accent')).toBe('#ff0000');
 	});
 
 	it('renders the dismiss button and emits removed when activated', async () => {

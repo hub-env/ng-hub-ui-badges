@@ -1,15 +1,5 @@
-import {
-	booleanAttribute,
-	ChangeDetectionStrategy,
-	Component,
-	HostBinding,
-	HostListener,
-	inject,
-	input,
-	model,
-	output,
-	ViewEncapsulation
-} from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import { resolveHubAccent } from 'ng-hub-ui-utils';
 import { HubBadgeColor } from '../../models/badge.types';
 import { HUB_CHIP_SET } from '../../models/chip.types';
 
@@ -33,7 +23,15 @@ import { HUB_CHIP_SET } from '../../models/chip.types';
 	// contract; emulated encapsulation would scope the host rules away.
 	encapsulation: ViewEncapsulation.None,
 	host: {
-		class: 'hub-chip'
+		class: 'hub-chip',
+		'[class]': 'hostClass',
+		'[attr.role]': 'roleAttr',
+		'[attr.tabindex]': 'tabIndexAttr',
+		'[attr.aria-pressed]': 'ariaPressedAttr',
+		'[attr.aria-disabled]': 'ariaDisabledAttr',
+		'[style.--hub-badge-accent]': 'accentVar',
+		'(click)': 'handleHostClick($event)',
+		'(keydown)': 'handleHostKeydown($event)'
 	}
 })
 export class HubChipComponent {
@@ -65,41 +63,42 @@ export class HubChipComponent {
 	private readonly chipSet = inject(HUB_CHIP_SET, { optional: true });
 
 	/** Host CSS classes derived from the signal inputs. */
-	@HostBinding('class')
 	protected get hostClass(): string {
 		return [this.selected() ? 'hub-chip--selected' : '', this.disabled() ? 'hub-chip--disabled' : ''].filter(Boolean).join(' ');
 	}
 
 	/** ARIA button role — a chip is always an interactive control. */
-	@HostBinding('attr.role')
 	protected readonly roleAttr = 'button';
 
 	/** Keyboard tab stop, removed while disabled. */
-	@HostBinding('attr.tabindex')
 	protected get tabIndexAttr(): string {
 		return this.disabled() ? '-1' : '0';
 	}
 
 	/** Reflects the toggle state to assistive tech. */
-	@HostBinding('attr.aria-pressed')
 	protected get ariaPressedAttr(): string {
 		return String(this.selected());
 	}
 
 	/** Reflects the disabled state to assistive tech. */
-	@HostBinding('attr.aria-disabled')
 	protected get ariaDisabledAttr(): string | null {
 		return this.disabled() ? 'true' : null;
 	}
 
-	/** Semantic accent slot consumed by the stylesheet (shared with `hub-badge`). */
-	@HostBinding('style.--hub-badge-accent')
-	protected get accentVar(): string {
-		return `var(--hub-sys-color-${this.color()}, var(--hub-sys-color-primary, #0d6efd))`;
+	/**
+	 * Semantic accent slot consumed by the stylesheet (shared with `hub-badge`).
+	 *
+	 * Accepts ANY colour: a bareword (a built-in semantic name, a host-registered
+	 * accent or a CSS named colour) resolves to its `--hub-sys-color-<name>` token
+	 * with the bareword itself as the raw fallback, so unregistered names still
+	 * paint; a literal (`#hex`, `rgb()`, `oklch()`, `var(...)`) is passed through
+	 * unchanged.
+	 */
+	protected get accentVar(): string | null {
+		return resolveHubAccent(this.color());
 	}
 
 	/** Toggles the chip on click, ignoring clicks on the dismiss button. */
-	@HostListener('click', ['$event'])
 	protected handleHostClick(event: MouseEvent): void {
 		if ((event.target as HTMLElement | null)?.closest('.hub-chip__remove')) {
 			return;
@@ -108,7 +107,6 @@ export class HubChipComponent {
 	}
 
 	/** Toggles the chip with the keyboard (Enter / Space). */
-	@HostListener('keydown', ['$event'])
 	protected handleHostKeydown(event: KeyboardEvent): void {
 		if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
 			event.preventDefault();
