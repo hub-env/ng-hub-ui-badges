@@ -10,11 +10,11 @@ Badges semánticos para Angular orientados a estados, contadores y tags removibl
 
 ## Documentación y ejemplos
 
-Este paquete forma parte de [Hub UI](https://hubui.dev/), una colección de librerías de componentes Angular para aplicaciones standalone.
+Este paquete forma parte de [Hub UI](https://hubui.dev/en/), una colección de librerías de componentes Angular para aplicaciones standalone.
 
-- Docs: https://hubui.dev/badges/overview/
-- Ejemplos: https://hubui.dev/badges/examples/
-- Hub UI: https://hubui.dev/
+- Docs: https://hubui.dev/en/badges/overview/
+- Ejemplos: https://hubui.dev/en/badges/examples/
+- Hub UI: https://hubui.dev/en/
 
 ## Familia de librerías `ng-hub-ui`
 
