@@ -16,7 +16,13 @@ import {
 } from '@angular/core';
 import { resolveHubAccent } from 'ng-hub-ui-utils';
 import { HUB_BADGE_TOOLTIP_ADAPTER, HubBadgeTooltipHandle } from '../../badge-tooltip';
-import { HubBadgeColor, HubBadgeOverlayPlacement, HubBadgeShape, HubBadgeSize, HubBadgeVariant } from '../../models/badge.types';
+import {
+	HubBadgeColor,
+	HubBadgeOverlayPlacement,
+	HubBadgeShape,
+	HubBadgeSize,
+	HubBadgeVariant
+} from '../../models/badge.types';
 
 /**
  * Semantic badge primitive for compact statuses, counters, labels and removable

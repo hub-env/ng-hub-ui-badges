@@ -1,12 +1,4 @@
-import {
-	ChangeDetectionStrategy,
-	Component,
-	contentChildren,
-	effect,
-	input,
-	model,
-	ViewEncapsulation
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, contentChildren, effect, input, model, ViewEncapsulation } from '@angular/core';
 import { HubChipSelectionMode, HubChipSetApi, HUB_CHIP_SET } from '../../models/chip.types';
 import { HubChipComponent } from '../chip/chip.component';
 

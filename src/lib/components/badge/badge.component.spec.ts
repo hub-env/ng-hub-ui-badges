@@ -7,7 +7,17 @@ import { HubBadgeComponent } from './badge.component';
 	standalone: true,
 	imports: [HubBadgeComponent],
 	template: `
-		<hub-badge [variant]="variant" [color]="color" [size]="size" [shape]="shape" [dot]="dot" [removable]="removable" [disabled]="disabled" [removeLabel]="removeLabel" (removed)="handleRemoved()">
+		<hub-badge
+			[variant]="variant"
+			[color]="color"
+			[size]="size"
+			[shape]="shape"
+			[dot]="dot"
+			[removable]="removable"
+			[disabled]="disabled"
+			[removeLabel]="removeLabel"
+			(removed)="handleRemoved()"
+		>
 			{{ label }}
 		</hub-badge>
 	`
@@ -54,7 +64,9 @@ describe('HubBadgeComponent', () => {
 
 		fixture.componentRef.setInput('color', 'primary');
 		fixture.detectChanges();
-		expect(fixture.nativeElement.style.getPropertyValue('--hub-badge-accent')).toBe('var(--hub-sys-color-primary, primary)');
+		expect(fixture.nativeElement.style.getPropertyValue('--hub-badge-accent')).toBe(
+			'var(--hub-sys-color-primary, primary)'
+		);
 
 		fixture.componentRef.setInput('color', '#ff0000');
 		fixture.detectChanges();

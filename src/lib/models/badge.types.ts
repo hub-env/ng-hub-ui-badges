@@ -8,15 +8,7 @@
  * colours that work out of the box.
  */
 export type HubBadgeBuiltinColor =
-	| 'primary'
-	| 'secondary'
-	| 'success'
-	| 'danger'
-	| 'warning'
-	| 'info'
-	| 'neutral'
-	| 'light'
-	| 'dark';
+	'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'neutral' | 'light' | 'dark';
 
 /**
  * Semantic colour name accepted by the badge primitives.

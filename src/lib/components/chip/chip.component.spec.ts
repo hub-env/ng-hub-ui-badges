@@ -54,7 +54,9 @@ describe('HubChipComponent', () => {
 
 		fixture.componentRef.setInput('color', 'primary');
 		fixture.detectChanges();
-		expect(fixture.nativeElement.style.getPropertyValue('--hub-badge-accent')).toBe('var(--hub-sys-color-primary, primary)');
+		expect(fixture.nativeElement.style.getPropertyValue('--hub-badge-accent')).toBe(
+			'var(--hub-sys-color-primary, primary)'
+		);
 
 		fixture.componentRef.setInput('color', '#ff0000');
 		fixture.detectChanges();

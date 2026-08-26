@@ -22,10 +22,14 @@
 // scss-docs-start hub-badge-theme
 @mixin hub-badge-theme(
 	// ── Colour ──
-	$accent: null,          // semantic accent slot (drives the derived role family)
-	$bg: null,              // final badge background
-	$color: null,           // final text colour
-	$border-color: null,    // final border colour
+	$accent: null,
+	// semantic accent slot (drives the derived role family)
+	$bg: null,
+	// final badge background
+	$color: null,
+	// final text colour
+	$border-color: null,
+	// final border colour
 	// ── Shape ──
 	$border-radius: null,
 	$border-width: null,

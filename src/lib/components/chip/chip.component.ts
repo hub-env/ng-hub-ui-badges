@@ -1,4 +1,13 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import {
+	booleanAttribute,
+	ChangeDetectionStrategy,
+	Component,
+	inject,
+	input,
+	model,
+	output,
+	ViewEncapsulation
+} from '@angular/core';
 import { resolveHubAccent } from 'ng-hub-ui-utils';
 import { HubBadgeColor } from '../../models/badge.types';
 import { HUB_CHIP_SET } from '../../models/chip.types';
@@ -64,7 +73,9 @@ export class HubChipComponent {
 
 	/** Host CSS classes derived from the signal inputs. */
 	protected get hostClass(): string {
-		return [this.selected() ? 'hub-chip--selected' : '', this.disabled() ? 'hub-chip--disabled' : ''].filter(Boolean).join(' ');
+		return [this.selected() ? 'hub-chip--selected' : '', this.disabled() ? 'hub-chip--disabled' : '']
+			.filter(Boolean)
+			.join(' ');
 	}
 
 	/** ARIA button role — a chip is always an interactive control. */

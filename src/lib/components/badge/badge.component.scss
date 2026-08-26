@@ -22,7 +22,16 @@
 	--hub-badge-color: var(--hub-badge-accent-on);
 	--hub-badge-border-color: var(--hub-badge-accent);
 	--hub-badge-dot-color: currentColor;
-	--hub-badge-font-family: var(--hub-ref-font-family-base, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
+	--hub-badge-font-family: var(
+		--hub-ref-font-family-base,
+		system-ui,
+		-apple-system,
+		'Segoe UI',
+		Roboto,
+		'Helvetica Neue',
+		Arial,
+		sans-serif
+	);
 	--hub-badge-font-size: var(--hub-ref-font-size-sm, 0.875rem);
 	--hub-badge-font-weight: var(--hub-ref-font-weight-semibold, 600);
 	--hub-badge-line-height: 1;

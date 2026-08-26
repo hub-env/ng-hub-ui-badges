@@ -19,7 +19,16 @@
 	--hub-chip-gap: var(--hub-ref-space-1, 0.25rem);
 	--hub-chip-focus-ring: var(--hub-sys-focus-ring-color, rgba(13, 110, 253, 0.25));
 
-	--hub-chip-font-family: var(--hub-ref-font-family-base, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
+	--hub-chip-font-family: var(
+		--hub-ref-font-family-base,
+		system-ui,
+		-apple-system,
+		'Segoe UI',
+		Roboto,
+		'Helvetica Neue',
+		Arial,
+		sans-serif
+	);
 	--hub-chip-font-size: var(--hub-ref-font-size-sm, 0.875rem);
 	--hub-chip-font-weight: var(--hub-ref-font-weight-medium, 500);
 	--hub-chip-padding-x: var(--hub-ref-space-2, 0.5rem);
