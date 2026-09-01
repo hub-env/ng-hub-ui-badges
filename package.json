@@ -1,6 +1,6 @@
 {
 	"name": "ng-hub-ui-badges",
-	"version": "22.6.1",
+	"version": "22.6.2",
 	"description": "Semantic badges, status pills and removable filter tags for Angular, part of the ng-hub-ui ecosystem",
 	"license": "MIT",
 	"author": "Carlos Morcillo <carlos.morcillo@me.com> (https://www.carlosmorcillo.com)",
@@ -12,7 +12,7 @@
 		"url": "https://github.com/carlos-morcillo/ng-hub-ui-badges/issues",
 		"email": "carlos.morcillo@me.com"
 	},
-	"homepage": "https://hubui.dev/",
+	"homepage": "https://hubui.dev/en/badges/overview/",
 	"keywords": [
 		"angular",
 		"badge",
