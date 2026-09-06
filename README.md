@@ -32,12 +32,16 @@ This library is part of the **Hub UI** ecosystem:
 - [ng-hub-ui-ds](https://www.npmjs.com/package/ng-hub-ui-ds)
 - [ng-hub-ui-forms](https://www.npmjs.com/package/ng-hub-ui-forms)
 - [ng-hub-ui-history](https://www.npmjs.com/package/ng-hub-ui-history)
+- [ng-hub-ui-icons](https://www.npmjs.com/package/ng-hub-ui-icons)
+- [ng-hub-ui-loading](https://www.npmjs.com/package/ng-hub-ui-loading)
+- [ng-hub-ui-metrics](https://www.npmjs.com/package/ng-hub-ui-metrics)
 - [ng-hub-ui-milestones](https://www.npmjs.com/package/ng-hub-ui-milestones)
 - [ng-hub-ui-modal](https://www.npmjs.com/package/ng-hub-ui-modal)
 - [ng-hub-ui-nav](https://www.npmjs.com/package/ng-hub-ui-nav)
 - [ng-hub-ui-paginable](https://www.npmjs.com/package/ng-hub-ui-paginable)
 - [ng-hub-ui-panels](https://www.npmjs.com/package/ng-hub-ui-panels)
 - [ng-hub-ui-portal](https://www.npmjs.com/package/ng-hub-ui-portal)
+- [ng-hub-ui-signature](https://www.npmjs.com/package/ng-hub-ui-signature)
 - [ng-hub-ui-skeleton](https://www.npmjs.com/package/ng-hub-ui-skeleton)
 - [ng-hub-ui-sortable](https://www.npmjs.com/package/ng-hub-ui-sortable)
 - [ng-hub-ui-stepper](https://www.npmjs.com/package/ng-hub-ui-stepper)
@@ -46,12 +50,13 @@ This library is part of the **Hub UI** ecosystem:
 
 ## Features
 
-- `HubBadgeComponent` for labels, counters, status pills and removable tags.
+- `HubBadgeComponent` for labels, counters, status pills, removable tags and interactive toggles.
+- `HubChipComponent` and `HubChipSetComponent` for togglable filter chips with single or multiple selection.
 - Six visual treatments: `solid`, `soft`, `outline`, `ghost`, `subtle`, `surface`.
-- Six built-in semantic colours plus open custom semantic names.
+- Nine built-in semantic colours — `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `neutral`, `light`, `dark` — plus registered custom names and literal colours.
 - Size scale `xs`–`lg` and shapes `pill`, `rounded`, `square`.
-- Optional status dot and accessible dismiss action; icons are projected as content.
-- Public SCSS mixins at `ng-hub-ui-badges/styles` for custom semantic colour registration.
+- Optional status dot, inline or pinned to a corner, and an accessible dismiss action; icons are projected as content.
+- Public SCSS mixins at `ng-hub-ui-badges/styles`: `hub-badge-theme` to retheme the token shell, `hub-badge-variant-rules` / `hub-badge-color-rules` to register custom semantic colours.
 
 ## Installation
 
@@ -197,6 +202,18 @@ section for the full pattern.
 Every built-in colour — and any custom one — derives from a single semantic accent. There
 are three ways to register a custom colour, from simplest to most explicit.
 
+Registering is only needed for a **name you want to reuse**. Since 22.6.0 `[color]` also
+takes a literal colour straight from the template — `#7c3aed`, `rgb(124 58 237)`,
+`oklch(...)`, a CSS named colour — and the role family derives from it exactly the same way:
+
+```html
+<hub-badge color="#7c3aed">One-off</hub-badge>
+<hub-badge variant="soft" color="rebeccapurple">Named colour</hub-badge>
+```
+
+A bareword resolves to `var(--hub-sys-color-<name>, <name>)`, so an unregistered word still
+paints when it happens to be a CSS colour keyword; a literal is used as written.
+
 ### 1. Accent token only (no SCSS)
 
 Set `--hub-sys-color-<name>` in any scope. The badge derives the `soft`, `outline`,
@@ -275,6 +292,32 @@ The public token family includes:
 - `--hub-badge-remove-size`
 
 See [`docs/css-variables-reference.md`](./docs/css-variables-reference.md) for the full reference.
+
+### `hub-badge-theme` — one-call token theming
+
+Overriding the tokens one by one is fine for one or two; past that, `hub-badge-theme`
+declares the whole shell in a single include. Every parameter is optional and defaults to
+`null`, so only what you pass is emitted and the rest keeps the component defaults. It
+themes `<hub-chip>` too, which reads the same accent contract:
+
+```scss
+@use 'ng-hub-ui-badges/styles' as hub;
+
+.toolbar-badge {
+	@include hub.hub-badge-theme(
+		$accent: var(--hub-sys-color-brand),
+		$border-radius: 0.25rem,
+		$padding-x: 0.75rem,
+		$font-weight: 500
+	);
+}
+```
+
+Accepted parameters: `$accent`, `$bg`, `$color`, `$border-color`, `$border-radius`,
+`$border-width`, `$padding-x`, `$padding-y`, `$gap`, `$font-size`, `$font-weight`.
+
+Use it to tune an existing scope; use `hub-badge-variant-rules` / `hub-badge-color-rules`
+above to register a **new named accent** that `[color]` can then select.
 
 ## Changelog
 

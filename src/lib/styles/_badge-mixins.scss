@@ -1,9 +1,10 @@
 // ── Badge variant-generation mixins ──────────────────────────────────────────
 //
-// Public API:
+// Public API (all forwarded by `styles/_index.scss`, alongside `hub-badge-theme`):
 //
 //   hub-badge-variant-rules($type, $accent)  ← generic primitive
 //   hub-badge-color-rules($type)             ← convenience helper
+//   hub-badge-accent-family()                ← shared runtime role derivation
 //
 // LOCAL ACCENT SLOT — the open-set contract
 // -----------------------------------------

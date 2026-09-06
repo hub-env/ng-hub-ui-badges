@@ -32,12 +32,16 @@ Esta librería forma parte del ecosistema **Hub UI**:
 - [ng-hub-ui-ds](https://www.npmjs.com/package/ng-hub-ui-ds)
 - [ng-hub-ui-forms](https://www.npmjs.com/package/ng-hub-ui-forms)
 - [ng-hub-ui-history](https://www.npmjs.com/package/ng-hub-ui-history)
+- [ng-hub-ui-icons](https://www.npmjs.com/package/ng-hub-ui-icons)
+- [ng-hub-ui-loading](https://www.npmjs.com/package/ng-hub-ui-loading)
+- [ng-hub-ui-metrics](https://www.npmjs.com/package/ng-hub-ui-metrics)
 - [ng-hub-ui-milestones](https://www.npmjs.com/package/ng-hub-ui-milestones)
 - [ng-hub-ui-modal](https://www.npmjs.com/package/ng-hub-ui-modal)
 - [ng-hub-ui-nav](https://www.npmjs.com/package/ng-hub-ui-nav)
 - [ng-hub-ui-paginable](https://www.npmjs.com/package/ng-hub-ui-paginable)
 - [ng-hub-ui-panels](https://www.npmjs.com/package/ng-hub-ui-panels)
 - [ng-hub-ui-portal](https://www.npmjs.com/package/ng-hub-ui-portal)
+- [ng-hub-ui-signature](https://www.npmjs.com/package/ng-hub-ui-signature)
 - [ng-hub-ui-skeleton](https://www.npmjs.com/package/ng-hub-ui-skeleton)
 - [ng-hub-ui-sortable](https://www.npmjs.com/package/ng-hub-ui-sortable)
 - [ng-hub-ui-stepper](https://www.npmjs.com/package/ng-hub-ui-stepper)
@@ -46,12 +50,13 @@ Esta librería forma parte del ecosistema **Hub UI**:
 
 ## Características
 
-- `HubBadgeComponent` para etiquetas, contadores, pills de estado y tags removibles.
+- `HubBadgeComponent` para etiquetas, contadores, pills de estado, tags removibles y toggles interactivos.
+- `HubChipComponent` y `HubChipSetComponent` para chips de filtro conmutables con selección única o múltiple.
 - Seis tratamientos visuales: `solid`, `soft`, `outline`, `ghost`, `subtle`, `surface`.
-- Seis colores semánticos integrados más nombres semánticos personalizados.
+- Nueve colores semánticos integrados — `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `neutral`, `light`, `dark` — más nombres personalizados registrados y colores literales.
 - Escala de tamaños `xs`–`lg` y formas `pill`, `rounded`, `square`.
-- Dot de estado opcional y acción de cierre accesible; los iconos se proyectan como contenido.
-- Mixins SCSS públicos en `ng-hub-ui-badges/styles` para registrar colores semánticos personalizados.
+- Dot de estado opcional, en línea o fijado a una esquina, y acción de cierre accesible; los iconos se proyectan como contenido.
+- Mixins SCSS públicos en `ng-hub-ui-badges/styles`: `hub-badge-theme` para retematizar los tokens del contenedor y `hub-badge-variant-rules` / `hub-badge-color-rules` para registrar colores semánticos personalizados.
 
 ## Instalación
 
@@ -144,6 +149,12 @@ Outputs: `selectedChange`, `removed`, `chipClick`.
 Proyecta un icono o avatar mediante el slot `[hubChipLeading]`; la etiqueta es el contenido
 por defecto. El chip es un toggle `role="button"` con `aria-pressed` y Espacio/Enter.
 
+```html
+<hub-chip [(selected)]="onlyFailed" value="failed" color="danger">
+	<i hubChipLeading class="fa-solid fa-triangle-exclamation"></i> Fallidos
+</hub-chip>
+```
+
 ### `HubChipSetComponent`
 
 Agrupa chips en un conjunto de selección única o múltiple.
@@ -156,10 +167,49 @@ Agrupa chips en un conjunto de selección única o múltiple.
 En modo `single`, `value` contiene el `value` del chip seleccionado; en modo `multiple`,
 el array de valores seleccionados. Seleccionar un chip en modo `single` deselecciona a sus hermanos.
 
+```html
+<hub-chip-set [(value)]="status" selectionMode="single">
+	<hub-chip value="open">Abierto</hub-chip>
+	<hub-chip value="done">Hecho</hub-chip>
+</hub-chip-set>
+```
+
+## Sinergia con el tooltip (opcional, agnóstica)
+
+Por defecto el tooltip de desbordamiento usa el atributo nativo `title` del navegador —
+**cero dependencias**. Para que todos los badges usen el tooltip de hub-ui, más rico y
+tematizable, registra un adaptador una sola vez (por ejemplo el que publica `ng-hub-ui-utils`):
+
+```ts
+import { provideHubBadgeTooltip } from 'ng-hub-ui-badges';
+import { hubTooltipAdapter } from 'ng-hub-ui-utils';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideHubBadgeTooltip(hubTooltipAdapter)]
+};
+```
+
+Quita el provider y los badges vuelven al tooltip nativo. Consulta la sección
+[Sinergias y agnosticidad](../../README.es.md#sinergias-y-agnosticidad) del ecosistema
+para el patrón completo.
+
 ## Colores semánticos personalizados
 
 Cada color integrado —y cualquiera personalizado— se deriva de un único acento semántico.
 Hay tres formas de registrar un color personalizado, de la más simple a la más explícita.
+
+Registrar solo hace falta para un **nombre que quieras reutilizar**. Desde 22.6.0 `[color]`
+acepta también un color literal escrito en la plantilla — `#7c3aed`, `rgb(124 58 237)`,
+`oklch(...)`, un color con nombre de CSS — y la familia de roles se deriva igual:
+
+```html
+<hub-badge color="#7c3aed">Puntual</hub-badge>
+<hub-badge variant="soft" color="rebeccapurple">Color con nombre</hub-badge>
+```
+
+Una palabra suelta se resuelve como `var(--hub-sys-color-<nombre>, <nombre>)`, así que un
+nombre no registrado sigue pintando cuando coincide con un color de CSS; un literal se usa
+tal cual.
 
 ### 1. Solo el token de acento (sin SCSS)
 
@@ -239,6 +289,33 @@ La familia pública de tokens incluye:
 - `--hub-badge-remove-size`
 
 Consulta [`docs/css-variables-reference.md`](./docs/css-variables-reference.md) para la referencia completa.
+
+### `hub-badge-theme` — tematizado en una sola llamada
+
+Sobrescribir los tokens uno a uno vale para dos; a partir de ahí, `hub-badge-theme` declara
+todo el contenedor en un único include. Cada parámetro es opcional y vale `null` por defecto,
+así que solo se emite lo que pasas y el resto conserva los valores del componente. También
+tematiza `<hub-chip>`, que lee el mismo contrato de acento:
+
+```scss
+@use 'ng-hub-ui-badges/styles' as hub;
+
+.toolbar-badge {
+	@include hub.hub-badge-theme(
+		$accent: var(--hub-sys-color-brand),
+		$border-radius: 0.25rem,
+		$padding-x: 0.75rem,
+		$font-weight: 500
+	);
+}
+```
+
+Parámetros aceptados: `$accent`, `$bg`, `$color`, `$border-color`, `$border-radius`,
+`$border-width`, `$padding-x`, `$padding-y`, `$gap`, `$font-size`, `$font-weight`.
+
+Úsalo para ajustar un ámbito existente; usa `hub-badge-variant-rules` /
+`hub-badge-color-rules` de arriba para registrar un **acento con nombre nuevo** que
+`[color]` pueda seleccionar después.
 
 ## Changelog
 

@@ -105,4 +105,32 @@ describe('HubBadgeComponent', () => {
 
 		expect(fixture.componentInstance.removedCount).toBe(0);
 	});
+
+	it('exposes aria-disabled while an interactive badge is disabled', () => {
+		// Inputs are driven through componentRef so the signal-backed host bindings re-run
+		// under zoneless change detection; mutating a plain host field would not.
+		const fixture = TestBed.configureTestingModule({ imports: [HubBadgeComponent] }).createComponent(HubBadgeComponent);
+		const badge: HTMLElement = fixture.nativeElement;
+
+		fixture.componentRef.setInput('interactive', true);
+		fixture.detectChanges();
+
+		expect(badge.getAttribute('role')).toBe('button');
+		expect(badge.getAttribute('aria-disabled')).toBeNull();
+
+		fixture.componentRef.setInput('disabled', true);
+		fixture.detectChanges();
+
+		expect(badge.getAttribute('aria-disabled')).toBe('true');
+		expect(badge.getAttribute('tabindex')).toBe('-1');
+	});
+
+	it('leaves a non-interactive badge without aria-disabled', () => {
+		const fixture = TestBed.configureTestingModule({ imports: [HubBadgeComponent] }).createComponent(HubBadgeComponent);
+
+		fixture.componentRef.setInput('disabled', true);
+		fixture.detectChanges();
+
+		expect(fixture.nativeElement.getAttribute('aria-disabled')).toBeNull();
+	});
 });

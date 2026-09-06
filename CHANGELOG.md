@@ -1,3 +1,41 @@
+## [22.6.3] - 2026-09-06
+
+### Fixed
+
+- **A disabled interactive `<hub-badge>` now exposes `aria-disabled="true"`.** With `interactive`, the host
+  takes `role="button"`, and `disabled` pulled it out of the tab order while silently swallowing every
+  activation — so a screen-reader user landing on it by any other route (virtual cursor, rotor, a
+  scripted focus) met a button that announced no state and did nothing when pressed. The host now
+  reflects the state the way `<hub-chip>` already did. A non-interactive badge carries nothing new:
+  it has no role to be disabled, and its dismiss button keeps announcing itself through the native
+  `disabled` attribute.
+
+- **The SCSS entry point the README teaches is now declared in the manifest.** `styles/` shipped in the
+  published package but the `exports` map ng-packagr writes listed only `.` and `./package.json`, so
+  `@use 'ng-hub-ui-badges/styles'` rested on a resolver willing to ignore the map and walk into
+  `node_modules` by hand. The manifest now declares `"./styles"`, making the documented import part of
+  the package contract instead of an accident of the consumer's tooling.
+
+- **The documentation now describes the library that shipped.** Both READMEs still promised six
+  built-in colours where the type and the stylesheet register nine, named only `HubBadgeComponent`
+  in the feature list although `hub-chip` and `hub-chip-set` have been public since 22.5.0, and said
+  nothing about `hub-badge-theme` or about `[color]` taking a literal colour. The Spanish README was
+  additionally missing the tooltip-synergy section and the chip snippets its English twin carries.
+  A reader had no way to tell the gap from a deliberate omission.
+
+- **`BREAKING_CHANGES.md` records the two breaking releases it had skipped.** The file claimed the
+  only entry worth making was "[22.0.0] Initial release", while 22.5.0 removed
+  `HubBadgeGroupComponent` and 22.3.0 changed the `hub-badge-variant-rules` signature and dropped
+  the `--hub-badge-accent-contrast` token. Since this package's major tracks the Angular major, the
+  version number can never warn about a breaking change — that file is the only notice there is.
+
+### Added
+
+- **`FUNCTIONALITIES.md`**, the feature-versus-example coverage table the other libraries publish.
+  It is the honest answer to "is this documented anywhere I can look at it running", and it marks
+  what has no example — the interactive badge, the overlay dot, `disabled` — rather than implying
+  even coverage.
+
 ## [22.6.2] - 2026-09-01
 
 ### Changed

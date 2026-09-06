@@ -53,6 +53,7 @@ import {
 		'[attr.role]': 'roleAttr',
 		'[attr.tabindex]': 'tabIndexAttr',
 		'[attr.aria-pressed]': 'ariaPressedAttr',
+		'[attr.aria-disabled]': 'ariaDisabledAttr',
 		'[attr.data-variant]': 'variantAttr',
 		'[style.--hub-badge-accent]': 'accentVar',
 		'(click)': 'handleHostClick($event)',
@@ -81,7 +82,11 @@ export class HubBadgeComponent implements OnDestroy {
 	/** Accessible label of the dismiss button. */
 	readonly removeLabel = input('Remove badge');
 
-	/** Disables only the dismiss action; the badge content remains visible. */
+	/**
+	 * Disables the badge interactions — the dismiss action and, on an
+	 * {@link interactive} badge, the toggle. The content stays visible and
+	 * readable; only the affordances stop responding.
+	 */
 	readonly disabled = input(false);
 
 	/**
@@ -204,6 +209,16 @@ export class HubBadgeComponent implements OnDestroy {
 	/** Reflects the toggle state to assistive tech for interactive badges. */
 	protected get ariaPressedAttr(): string | null {
 		return this.interactive() ? String(this.active()) : null;
+	}
+
+	/**
+	 * Reflects the disabled state to assistive tech, mirroring `hub-chip`.
+	 * Only an interactive badge carries it: without `role="button"` there is no
+	 * control whose state could be disabled, and the dismiss button announces
+	 * its own through the native `disabled` attribute.
+	 */
+	protected get ariaDisabledAttr(): string | null {
+		return this.interactive() && this.disabled() ? 'true' : null;
 	}
 
 	/** Semantic colour name exposed as a data attribute for SCSS variant rules. */
