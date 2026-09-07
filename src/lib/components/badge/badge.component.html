@@ -2,7 +2,17 @@
 	<span class="hub-badge__dot" aria-hidden="true"></span>
 }
 
-<span #content class="hub-badge__content"><ng-content></ng-content></span>
+<span
+	#content
+	class="hub-badge__content"
+	[attr.role]="actionRoleAttr"
+	[attr.tabindex]="actionTabIndexAttr"
+	[attr.aria-pressed]="ariaPressedAttr"
+	[attr.aria-disabled]="ariaDisabledAttr"
+	(click)="handleActionClick()"
+	(keydown)="handleActionKeydown($event)"
+	><ng-content></ng-content
+></span>
 
 @if (removable()) {
 	<button

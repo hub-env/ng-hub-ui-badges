@@ -28,10 +28,11 @@ togglable filter tag; and `hub-chip-set`, which coordinates a group of chips.
 | **Dismiss** | Dismiss affordance (`removable`) | ✅ |
 | | Accessible label (`removeLabel`) | ✅ |
 | | `removed` output | ✅ |
-| **Interaction** | `role="button"` toggle (`interactive`) | ❌ |
+| **Interaction** | Toggle on the content element (`interactive`, `role="button"`) | ❌ |
 | | Pressed state (`active` / `aria-pressed`) | ❌ |
 | | `selected` output on click / Enter / Space | ❌ |
 | | Disabled interactions (`disabled` / `aria-disabled`) | ❌ |
+| | Dismiss button sibling to the toggle, never nested inside it | ❌ |
 | **Content** | Projected icons and text | ✅ |
 | | Truncation with ellipsis (`--hub-badge-max-width`) | ✅ |
 | | Auto tooltip while the content overflows | ✅ |
@@ -48,7 +49,8 @@ togglable filter tag; and `hub-chip-set`, which coordinates a group of chips.
 | | Removable chip (`removable` / `removeLabel` / `removed`) | ✅ |
 | | `chipClick` output | ❌ |
 | | Leading icon or avatar (`[hubChipLeading]`) | ✅ |
-| | `role="button"` toggle with `aria-pressed` and Space/Enter | ✅ |
+| | Toggle button (`.hub-chip__action`) with `aria-pressed` and Space/Enter | ✅ |
+| | Dismiss button sibling to the toggle, never nested inside it | ✅ |
 | **Chip set** | Single selection (`selectionMode="single"`) | ✅ |
 | | Multiple selection (`selectionMode="multiple"`) | ✅ |
 | | Two-way set value (`[(value)]`) | ✅ |

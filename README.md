@@ -117,8 +117,10 @@ export class ExampleComponent {}
 
 Outputs: `removed`, `selected` (emitted on click / Enter / Space while `interactive`).
 
-Set `interactive` to turn a badge into a `role="button"` toggle; pair it with `active`
-to reflect the pressed state (`--hub-badge-active-bg`). `dotOverlay` pins the status dot
+Set `interactive` to turn a badge into a toggle; pair it with `active` to reflect the
+pressed state (`--hub-badge-active-bg`). The role, the tab stop and `aria-pressed` go on
+the badge's content element, not on the host, so a `removable` badge keeps its dismiss
+button as a sibling control instead of nesting it inside the toggle. `dotOverlay` pins the status dot
 to a corner (`dotPlacement`, offset via `--hub-badge-overlay-offset`) instead of the inline
 leading dot.
 
@@ -151,7 +153,9 @@ Interactive, togglable filter chip. Reuses the badge accent contract for its col
 Outputs: `selectedChange`, `removed`, `chipClick`.
 
 Project a leading icon or avatar through the `[hubChipLeading]` slot; the label is the
-default content. The chip is a `role="button"` toggle with `aria-pressed` and Space/Enter.
+default content. The toggle is a real `<button class="hub-chip__action">` — `aria-pressed`,
+Space and Enter included — and the dismiss button is its sibling, so both actions are
+announced and reached separately.
 
 ```html
 <hub-chip [(selected)]="onlyFailed" value="failed" color="danger">

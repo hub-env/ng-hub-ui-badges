@@ -6,6 +6,83 @@ Read it alongside the [CHANGELOG](./CHANGELOG.md). The major version of this pac
 the supported Angular major, not semver, so a breaking change ships in a **minor** release
 and this file — not the version number — is the notice you get.
 
+## [22.7.0] - 2026-09-07
+
+### The toggle moved off the host element
+
+A control inside another control is invalid, and ARIA makes it worse than invalid: `role="button"`
+turns its whole subtree presentational, so the dismiss button that `<hub-chip>` and an
+`interactive` `<hub-badge>` render inside themselves was announced as part of the label rather than
+as an action of its own. The toggle now has its own element, and the dismiss button is its sibling.
+
+Nothing in the TypeScript API changed: same inputs, same outputs, same two-way `selected`. What
+changed is the DOM, so this affects you only if you style, query or test these components by their
+internals.
+
+**`<hub-chip>` before:**
+
+```html
+<hub-chip role="button" tabindex="0" aria-pressed="false" class="hub-chip">
+	<span class="hub-chip__leading">…</span>
+	<span class="hub-chip__content">Failed</span>
+	<button class="hub-chip__remove" aria-label="Remove chip">×</button>
+</hub-chip>
+```
+
+**`<hub-chip>` after:**
+
+```html
+<hub-chip class="hub-chip">
+	<button type="button" class="hub-chip__action" aria-pressed="false">
+		<span class="hub-chip__leading">…</span>
+		<span class="hub-chip__content">Failed</span>
+	</button>
+	<button class="hub-chip__remove" aria-label="Remove chip">×</button>
+</hub-chip>
+```
+
+**`<hub-badge interactive>`:** `role="button"`, `tabindex` and `aria-pressed` moved from the host
+to the content element, which is the toggle now:
+
+```html
+<hub-badge class="hub-badge hub-badge--interactive">
+	<span class="hub-badge__content" role="button" tabindex="0" aria-pressed="false">Failed</span>
+	<button class="hub-badge__remove" aria-label="Remove badge">×</button>
+</hub-badge>
+```
+
+A badge without `interactive` is untouched — it never had a role, and its content element still
+carries none.
+
+**Migration**
+
+- **Selectors.** `hub-chip[role='button']` and `hub-badge[role='button']` now match nothing; the
+  chip is `.hub-chip` and the interactive badge is `.hub-badge--interactive`. A rule keyed on
+  `:focus-visible` of the host no longer fires either: focus lands on the inner action. Restyle the
+  ring through `.hub-chip__action:focus-visible::after` /
+  `.hub-badge--interactive .hub-badge__content:focus-visible::after`, or key your own rule on the
+  host with `:has(.hub-chip__action:focus-visible)`.
+- **Layout rules.** A rule that assumed `.hub-chip__leading` and `.hub-chip__content` were direct
+  children of `.hub-chip` (a child combinator, `:first-child`, `gap` between them) now has
+  `.hub-chip__action` in between. The chip's own padding, gap, background and border stayed on the
+  host, so the default look is unchanged.
+- **Tests and scripts.** Clicking or focusing the `<hub-chip>` element no longer toggles it — drive
+  `.hub-chip__action`. The same goes for an interactive badge: activate `.hub-badge__content`.
+- **Click handlers on the host.** A click on the chip's `×` now bubbles out of the component; it
+  used to be stopped. If you listen for clicks on `<hub-chip>` itself and must ignore the dismissal,
+  filter on `event.target.closest('.hub-chip__remove')`.
+- **The disabled state moved with the toggle.** The host used to carry `aria-disabled="true"` and
+  `tabindex="-1"`; now the platform declares it on the inner `<button disabled>`, so
+  `hub-chip[aria-disabled]` and `hub-chip[tabindex='-1']` match nothing. The host still carries
+  `.hub-chip--disabled`, which is the selector to key on.
+
+Nothing here fails to compile — CSS drops a rule that no longer matches in silence, and a click in a
+test still does something, just not what it did. The check that catches it fastest is running your
+chip and badge screens with the keyboard: two stops per removable chip, and the ring around the
+whole chip.
+
+---
+
 ## [22.5.0] - 2026-07-06
 
 > Published first as `23.0.0` and renumbered: the content of the two releases is identical,
@@ -72,7 +149,7 @@ on-accent from it at runtime.
 ```
 
 **Migration:** remove the `$accent-*` arguments. Sass fails the build on an unknown keyword
-argument, so an un-migrated call is reported, not silently ignored. To pin a *final* slot to
+argument, so an un-migrated call is reported, not silently ignored. To pin a _final_ slot to
 a designed value instead of accepting the derivation, 22.5.0 reintroduced that as `$bg`,
 `$fg`, `$border` and `$subtle` — different names, and they set the final slots rather than
 the roles.

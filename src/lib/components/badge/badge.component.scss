@@ -112,6 +112,9 @@
 }
 
 .hub-badge__remove {
+	// Positioned to paint above the toggle's stretched hit area on an
+	// interactive badge (see `.hub-badge--interactive .hub-badge__content::after`).
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -233,14 +236,32 @@
 }
 
 // ── Interactive toggle ────────────────────────────────────────────────────
-// Opt-in with `interactive`: the host becomes a role=button and emits `selected`.
+// Opt-in with `interactive`: the CONTENT element takes role=button and emits
+// `selected`, leaving the dismiss button a sibling rather than a control nested
+// inside another one. The host stays a shell and is positioned so the toggle's
+// stretched hit area resolves against it.
 .hub-badge--interactive {
+	position: relative;
 	cursor: pointer;
 	user-select: none;
 }
 
-.hub-badge--interactive:focus-visible {
+// The shell owns the padding, so the toggle alone would leave a dead ring around
+// the label. The stretched pseudo-element gives it the whole badge as hit area —
+// and as focus ring. It escapes the content element's `overflow: hidden` because
+// its containing block is the host, not the clipped element.
+.hub-badge--interactive .hub-badge__content::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: var(--hub-badge-border-radius);
+}
+
+.hub-badge--interactive .hub-badge__content:focus-visible {
 	outline: 0;
+}
+
+.hub-badge--interactive .hub-badge__content:focus-visible::after {
 	box-shadow: 0 0 0 var(--hub-badge-focus-ring-width) var(--hub-badge-focus-ring-color);
 }
 

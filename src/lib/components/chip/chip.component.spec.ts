@@ -3,6 +3,18 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HubChipComponent } from './chip.component';
 
+/** Anything a keyboard or a screen reader treats as a single, activatable control. */
+const INTERACTIVE = 'button, [role="button"], a[href], input, select, textarea, [tabindex]';
+
+/**
+ * Every control rendered by the chip, the host included — the host used to be one
+ * of them, which is exactly what made the dismiss button unreachable.
+ */
+function controlsIn(root: HTMLElement): HTMLElement[] {
+	const inside = Array.from(root.querySelectorAll<HTMLElement>(INTERACTIVE));
+	return root.matches(INTERACTIVE) ? [root, ...inside] : inside;
+}
+
 @Component({
 	standalone: true,
 	imports: [HubChipComponent],
@@ -32,7 +44,7 @@ class HostChipComponent {
 }
 
 describe('HubChipComponent', () => {
-	it('exposes the button role, accent slot and aria-pressed state', async () => {
+	it('puts the button role on the inner action, not on the host, and carries the accent slot', async () => {
 		const fixture = await TestBed.configureTestingModule({
 			imports: [HostChipComponent]
 		}).createComponent(HostChipComponent);
@@ -40,11 +52,54 @@ describe('HubChipComponent', () => {
 		fixture.detectChanges();
 
 		const chip: HTMLElement = fixture.nativeElement.querySelector('hub-chip');
+		const action: HTMLButtonElement = chip.querySelector('.hub-chip__action')!;
 
-		expect(chip.getAttribute('role')).toBe('button');
-		expect(chip.getAttribute('tabindex')).toBe('0');
-		expect(chip.getAttribute('aria-pressed')).toBe('false');
+		expect(chip.getAttribute('role')).toBeNull();
+		expect(chip.getAttribute('tabindex')).toBeNull();
+		// A real button: Enter, Space, `disabled` and the accessible name come from the platform.
+		expect(action.tagName).toBe('BUTTON');
+		expect(action.type).toBe('button');
+		expect(action.getAttribute('aria-pressed')).toBe('false');
 		expect(chip.style.getPropertyValue('--hub-badge-accent')).toBe('var(--hub-sys-color-success, success)');
+	});
+
+	it('never nests one control inside another', async () => {
+		const fixture = await TestBed.configureTestingModule({
+			imports: [HostChipComponent]
+		}).createComponent(HostChipComponent);
+
+		fixture.componentInstance.removable = true;
+		fixture.detectChanges();
+
+		const chip: HTMLElement = fixture.nativeElement.querySelector('hub-chip');
+		const controls = controlsIn(chip);
+
+		expect(controls.length).toBe(2);
+		for (const control of controls) {
+			expect(control.querySelector(INTERACTIVE), `${control.className || control.tagName} nests a control`).toBeNull();
+		}
+	});
+
+	it('reaches the toggle and the dismiss action as separate keyboard stops', async () => {
+		const fixture = await TestBed.configureTestingModule({
+			imports: [HostChipComponent]
+		}).createComponent(HostChipComponent);
+
+		fixture.componentInstance.removable = true;
+		fixture.detectChanges();
+
+		const chip: HTMLElement = fixture.nativeElement.querySelector('hub-chip');
+		const action: HTMLElement = chip.querySelector('.hub-chip__action')!;
+		const remove: HTMLElement = chip.querySelector('.hub-chip__remove')!;
+
+		expect(action.parentElement).toBe(chip);
+		expect(remove.parentElement).toBe(chip);
+
+		action.focus();
+		expect(document.activeElement).toBe(action);
+
+		remove.focus();
+		expect(document.activeElement).toBe(remove);
 	});
 
 	it('resolves a semantic colour to its sys token and passes a literal colour through unchanged', () => {
@@ -71,12 +126,13 @@ describe('HubChipComponent', () => {
 		fixture.detectChanges();
 
 		const chip: HTMLElement = fixture.nativeElement.querySelector('hub-chip');
-		chip.click();
+		const action: HTMLElement = chip.querySelector('.hub-chip__action')!;
+		action.click();
 		fixture.detectChanges();
 
 		expect(fixture.componentInstance.selected).toBe(true);
 		expect(fixture.componentInstance.clicks).toBe(1);
-		expect(chip.getAttribute('aria-pressed')).toBe('true');
+		expect(action.getAttribute('aria-pressed')).toBe('true');
 		expect(chip.className).toContain('hub-chip--selected');
 	});
 
@@ -89,12 +145,13 @@ describe('HubChipComponent', () => {
 		fixture.detectChanges();
 
 		const chip: HTMLElement = fixture.nativeElement.querySelector('hub-chip');
-		chip.click();
+		const action: HTMLButtonElement = chip.querySelector('.hub-chip__action')!;
+		action.click();
 		fixture.detectChanges();
 
 		expect(fixture.componentInstance.selected).toBe(false);
 		expect(fixture.componentInstance.clicks).toBe(0);
-		expect(chip.getAttribute('tabindex')).toBe('-1');
+		expect(action.disabled).toBe(true);
 	});
 
 	it('renders the dismiss button and emits removed without toggling', async () => {

@@ -19,6 +19,11 @@ class HostChipSetComponent {
 	value: unknown;
 }
 
+/** The chip's toggle lives in its inner action button, not on the host element. */
+function actionsOf(root: HTMLElement): HTMLElement[] {
+	return Array.from(root.querySelectorAll<HTMLElement>('hub-chip .hub-chip__action'));
+}
+
 describe('HubChipSetComponent', () => {
 	it('selects a single chip and reflects the value in single mode', async () => {
 		const fixture = await TestBed.configureTestingModule({
@@ -28,7 +33,7 @@ describe('HubChipSetComponent', () => {
 		fixture.detectChanges();
 
 		const chips: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('hub-chip'));
-		chips[1].click();
+		actionsOf(fixture.nativeElement)[1].click();
 		fixture.detectChanges();
 
 		expect(fixture.componentInstance.value).toBe('b');
@@ -43,9 +48,10 @@ describe('HubChipSetComponent', () => {
 		fixture.detectChanges();
 
 		const chips: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('hub-chip'));
-		chips[0].click();
+		const actions = actionsOf(fixture.nativeElement);
+		actions[0].click();
 		fixture.detectChanges();
-		chips[2].click();
+		actions[2].click();
 		fixture.detectChanges();
 
 		expect(fixture.componentInstance.value).toBe('c');
@@ -61,15 +67,15 @@ describe('HubChipSetComponent', () => {
 		fixture.componentInstance.mode = 'multiple';
 		fixture.detectChanges();
 
-		const chips: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('hub-chip'));
-		chips[0].click();
+		const actions = actionsOf(fixture.nativeElement);
+		actions[0].click();
 		fixture.detectChanges();
-		chips[2].click();
+		actions[2].click();
 		fixture.detectChanges();
 
 		expect(fixture.componentInstance.value).toEqual(['a', 'c']);
 
-		chips[0].click();
+		actions[0].click();
 		fixture.detectChanges();
 
 		expect(fixture.componentInstance.value).toEqual(['c']);

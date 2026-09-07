@@ -21,6 +21,12 @@ import { HUB_CHIP_SET } from '../../models/chip.types';
  * `--hub-chip-*` surfaces from the derived accent family, so it themes exactly
  * like `hub-badge`. Drop it inside a `hub-chip-set` to get coordinated
  * single/multiple selection, or use it standalone as a controlled toggle.
+ *
+ * The host is a shell, not a control: the toggle lives in the inner
+ * `.hub-chip__action` button and the dismiss affordance is its sibling, so the
+ * two actions are announced and reached separately. A control nested inside
+ * another one is invalid, and `role="button"` makes its subtree presentational,
+ * which is what used to hide the dismiss button from assistive technology.
  */
 @Component({
 	selector: 'hub-chip',
@@ -34,13 +40,7 @@ import { HUB_CHIP_SET } from '../../models/chip.types';
 	host: {
 		class: 'hub-chip',
 		'[class]': 'hostClass',
-		'[attr.role]': 'roleAttr',
-		'[attr.tabindex]': 'tabIndexAttr',
-		'[attr.aria-pressed]': 'ariaPressedAttr',
-		'[attr.aria-disabled]': 'ariaDisabledAttr',
-		'[style.--hub-badge-accent]': 'accentVar',
-		'(click)': 'handleHostClick($event)',
-		'(keydown)': 'handleHostKeydown($event)'
+		'[style.--hub-badge-accent]': 'accentVar'
 	}
 })
 export class HubChipComponent {
@@ -78,24 +78,6 @@ export class HubChipComponent {
 			.join(' ');
 	}
 
-	/** ARIA button role — a chip is always an interactive control. */
-	protected readonly roleAttr = 'button';
-
-	/** Keyboard tab stop, removed while disabled. */
-	protected get tabIndexAttr(): string {
-		return this.disabled() ? '-1' : '0';
-	}
-
-	/** Reflects the toggle state to assistive tech. */
-	protected get ariaPressedAttr(): string {
-		return String(this.selected());
-	}
-
-	/** Reflects the disabled state to assistive tech. */
-	protected get ariaDisabledAttr(): string | null {
-		return this.disabled() ? 'true' : null;
-	}
-
 	/**
 	 * Semantic accent slot consumed by the stylesheet (shared with `hub-badge`).
 	 *
@@ -107,22 +89,6 @@ export class HubChipComponent {
 	 */
 	protected get accentVar(): string | null {
 		return resolveHubAccent(this.color());
-	}
-
-	/** Toggles the chip on click, ignoring clicks on the dismiss button. */
-	protected handleHostClick(event: MouseEvent): void {
-		if ((event.target as HTMLElement | null)?.closest('.hub-chip__remove')) {
-			return;
-		}
-		this.toggle();
-	}
-
-	/** Toggles the chip with the keyboard (Enter / Space). */
-	protected handleHostKeydown(event: KeyboardEvent): void {
-		if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
-			event.preventDefault();
-			this.toggle();
-		}
 	}
 
 	/**
@@ -137,7 +103,7 @@ export class HubChipComponent {
 	 * Flips the selected state (when enabled), emits {@link chipClick} and reports
 	 * the toggle to the enclosing chip-set, if any.
 	 */
-	private toggle(): void {
+	protected toggle(): void {
 		if (this.disabled()) {
 			return;
 		}
@@ -148,8 +114,7 @@ export class HubChipComponent {
 	}
 
 	/** Emits {@link removed} when the dismiss button is activated. */
-	protected handleRemove(event: MouseEvent): void {
-		event.stopPropagation();
+	protected handleRemove(): void {
 		if (this.disabled()) {
 			return;
 		}

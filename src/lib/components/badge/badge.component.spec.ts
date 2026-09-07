@@ -3,6 +3,18 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HubBadgeComponent } from './badge.component';
 
+/** Anything a keyboard or a screen reader treats as a single, activatable control. */
+const INTERACTIVE = 'button, [role="button"], a[href], input, select, textarea, [tabindex]';
+
+/**
+ * Every control rendered by the badge, the host included — the host used to be one
+ * of them, which is exactly what made the dismiss button unreachable.
+ */
+function controlsIn(root: HTMLElement): HTMLElement[] {
+	const inside = Array.from(root.querySelectorAll<HTMLElement>(INTERACTIVE));
+	return root.matches(INTERACTIVE) ? [root, ...inside] : inside;
+}
+
 @Component({
 	standalone: true,
 	imports: [HubBadgeComponent],
@@ -107,7 +119,7 @@ describe('HubBadgeComponent', () => {
 	});
 
 	it('exposes aria-disabled while an interactive badge is disabled', () => {
-		// Inputs are driven through componentRef so the signal-backed host bindings re-run
+		// Inputs are driven through componentRef so the signal-backed bindings re-run
 		// under zoneless change detection; mutating a plain host field would not.
 		const fixture = TestBed.configureTestingModule({ imports: [HubBadgeComponent] }).createComponent(HubBadgeComponent);
 		const badge: HTMLElement = fixture.nativeElement;
@@ -115,14 +127,16 @@ describe('HubBadgeComponent', () => {
 		fixture.componentRef.setInput('interactive', true);
 		fixture.detectChanges();
 
-		expect(badge.getAttribute('role')).toBe('button');
-		expect(badge.getAttribute('aria-disabled')).toBeNull();
+		const action: HTMLElement = badge.querySelector('.hub-badge__content')!;
+		expect(badge.getAttribute('role')).toBeNull();
+		expect(action.getAttribute('role')).toBe('button');
+		expect(action.getAttribute('aria-disabled')).toBeNull();
 
 		fixture.componentRef.setInput('disabled', true);
 		fixture.detectChanges();
 
-		expect(badge.getAttribute('aria-disabled')).toBe('true');
-		expect(badge.getAttribute('tabindex')).toBe('-1');
+		expect(action.getAttribute('aria-disabled')).toBe('true');
+		expect(action.getAttribute('tabindex')).toBe('-1');
 	});
 
 	it('leaves a non-interactive badge without aria-disabled', () => {
@@ -132,5 +146,60 @@ describe('HubBadgeComponent', () => {
 		fixture.detectChanges();
 
 		expect(fixture.nativeElement.getAttribute('aria-disabled')).toBeNull();
+		expect(fixture.nativeElement.querySelector('.hub-badge__content').getAttribute('aria-disabled')).toBeNull();
+	});
+
+	it('never nests one control inside another when interactive and removable', () => {
+		const fixture = TestBed.configureTestingModule({ imports: [HubBadgeComponent] }).createComponent(HubBadgeComponent);
+		const badge: HTMLElement = fixture.nativeElement;
+
+		fixture.componentRef.setInput('interactive', true);
+		fixture.componentRef.setInput('removable', true);
+		fixture.detectChanges();
+
+		const controls = controlsIn(badge);
+
+		expect(controls.length).toBe(2);
+		for (const control of controls) {
+			expect(control.querySelector(INTERACTIVE), `${control.className || control.tagName} nests a control`).toBeNull();
+		}
+	});
+
+	it('reaches the toggle and the dismiss action as separate keyboard stops', () => {
+		const fixture = TestBed.configureTestingModule({ imports: [HubBadgeComponent] }).createComponent(HubBadgeComponent);
+		const badge: HTMLElement = fixture.nativeElement;
+
+		fixture.componentRef.setInput('interactive', true);
+		fixture.componentRef.setInput('removable', true);
+		fixture.detectChanges();
+
+		const action: HTMLElement = badge.querySelector('.hub-badge__content')!;
+		const remove: HTMLElement = badge.querySelector('.hub-badge__remove')!;
+
+		expect(action.parentElement).toBe(badge);
+		expect(remove.parentElement).toBe(badge);
+
+		action.focus();
+		expect(document.activeElement).toBe(action);
+
+		remove.focus();
+		expect(document.activeElement).toBe(remove);
+	});
+
+	it('activates the toggle from the action element with the keyboard', () => {
+		const fixture = TestBed.configureTestingModule({ imports: [HubBadgeComponent] }).createComponent(HubBadgeComponent);
+		const badge: HTMLElement = fixture.nativeElement;
+		let activations = 0;
+
+		fixture.componentRef.setInput('interactive', true);
+		fixture.componentInstance.selected.subscribe(() => (activations += 1));
+		fixture.detectChanges();
+
+		const action: HTMLElement = badge.querySelector('.hub-badge__content')!;
+		action.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		action.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+		action.click();
+
+		expect(activations).toBe(3);
 	});
 });

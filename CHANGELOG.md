@@ -1,3 +1,32 @@
+## [22.7.0] - 2026-09-07
+
+### Fixed
+
+- **The dismiss button is no longer a control inside another control.** `<hub-chip>` always carried
+  `role="button"` on its host, and `<hub-badge>` took it whenever `interactive` was set, so the `×`
+  button rendered inside them sat within a subtree ARIA declares presentational: a screen reader
+  announced one button, and the dismiss action inside it was neither described nor reliably reached
+  by navigation between interactive elements. The toggle now lives in its own element, sibling to the
+  dismiss button, and the host is a plain shell — two controls, announced and reached separately. See
+  [BREAKING_CHANGES.md](./BREAKING_CHANGES.md) for the markup change and the migration.
+
+### Changed
+
+- **`<hub-chip>` renders its toggle as a real `<button class="hub-chip__action">`.** Enter, Space,
+  the disabled state and the accessible name now come from the platform instead of from hand-rolled
+  `keydown` handling and `aria-*` attributes. The host keeps every class it had
+  (`hub-chip--selected`, `hub-chip--disabled`) and the whole chip stays clickable: the action's
+  stretched pseudo-element reclaims the shell's padding as hit area and carries the focus ring, so
+  the chip looks and behaves as it did.
+
+- **`<hub-badge>` puts `role="button"`, `tabindex` and `aria-pressed` on its content element**
+  (`.hub-badge__content`) instead of on the host, and only while `interactive`. A non-interactive
+  badge is unchanged: no role, no tab stop, nothing new in the markup.
+
+- **A click on the chip's `×` now reaches the host element.** The dismiss handler used to call
+  `stopPropagation()` to keep the host's own toggle from firing; that toggle is gone, and swallowing
+  the event only hid the click from the consumer's own listeners.
+
 ## [22.6.3] - 2026-09-06
 
 ### Fixed

@@ -1,6 +1,7 @@
-<span class="hub-chip__leading"><ng-content select="[hubChipLeading]"></ng-content></span>
-
-<span class="hub-chip__content"><ng-content></ng-content></span>
+<button type="button" class="hub-chip__action" [disabled]="disabled()" [attr.aria-pressed]="selected()" (click)="toggle()">
+	<span class="hub-chip__leading"><ng-content select="[hubChipLeading]"></ng-content></span>
+	<span class="hub-chip__content"><ng-content></ng-content></span>
+</button>
 
 @if (removable()) {
 	<button
@@ -8,7 +9,7 @@
 		class="hub-chip__remove"
 		[attr.aria-label]="removeLabel()"
 		[disabled]="disabled()"
-		(click)="handleRemove($event)"
+		(click)="handleRemove()"
 	>
 		<span aria-hidden="true">&times;</span>
 	</button>

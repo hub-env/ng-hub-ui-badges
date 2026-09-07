@@ -40,6 +40,9 @@
 }
 
 .hub-chip {
+	// Positioned so the action's stretched hit area (see `.hub-chip__action::after`)
+	// resolves against the chip shell.
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	gap: var(--hub-chip-gap);
@@ -63,11 +66,6 @@
 	background: var(--hub-chip-hover-bg);
 }
 
-.hub-chip:focus-visible {
-	outline: 0;
-	box-shadow: 0 0 0 var(--hub-chip-focus-ring-width) var(--hub-chip-focus-ring);
-}
-
 .hub-chip--selected {
 	--hub-chip-bg: var(--hub-chip-selected-bg);
 	--hub-chip-color: var(--hub-chip-selected-color);
@@ -77,6 +75,50 @@
 .hub-chip--disabled {
 	cursor: not-allowed;
 	opacity: 0.55;
+}
+
+// ── Primary action ────────────────────────────────────────────────────────
+// The toggle is a real button so Enter/Space, `disabled` and the accessible
+// name come from the platform. It resets to the shell's typography and colour
+// so the chip looks exactly as it did while the host carried the role.
+.hub-chip__action {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hub-chip-gap);
+	flex: 0 1 auto;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-align: inherit;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+// The shell owns the padding, so the button alone would leave a dead ring
+// around the label. The stretched pseudo-element gives the toggle the whole
+// chip as hit area — and as focus ring — while the dismiss button, positioned
+// and later in the tree, keeps its own surface on top.
+.hub-chip__action::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: var(--hub-chip-border-radius);
+}
+
+.hub-chip__action:focus-visible {
+	outline: 0;
+}
+
+.hub-chip__action:focus-visible::after {
+	box-shadow: 0 0 0 var(--hub-chip-focus-ring-width) var(--hub-chip-focus-ring);
+}
+
+.hub-chip__action:disabled {
+	cursor: not-allowed;
 }
 
 .hub-chip__leading {
@@ -98,6 +140,8 @@
 }
 
 .hub-chip__remove {
+	// Positioned to paint above the action's stretched hit area.
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;

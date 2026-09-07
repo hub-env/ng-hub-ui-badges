@@ -36,6 +36,11 @@ import {
  * and exposed through a tooltip: the native `title` attribute by default, or the
  * richer hub-ui tooltip when a {@link HUB_BADGE_TOOLTIP_ADAPTER} is provided (see
  * `provideHubBadgeTooltip`).
+ *
+ * An `interactive` badge puts the button role on its content element, not on the
+ * host, so the dismiss button stays a sibling of the toggle instead of a control
+ * nested inside another one — which is invalid markup, and which `role="button"`
+ * hides from assistive technology by making its subtree presentational.
  */
 @Component({
 	selector: 'hub-badge',
@@ -50,14 +55,8 @@ import {
 	host: {
 		class: 'hub-badge',
 		'[class]': 'hostClass',
-		'[attr.role]': 'roleAttr',
-		'[attr.tabindex]': 'tabIndexAttr',
-		'[attr.aria-pressed]': 'ariaPressedAttr',
-		'[attr.aria-disabled]': 'ariaDisabledAttr',
 		'[attr.data-variant]': 'variantAttr',
-		'[style.--hub-badge-accent]': 'accentVar',
-		'(click)': 'handleHostClick($event)',
-		'(keydown)': 'handleHostKeydown($event)'
+		'[style.--hub-badge-accent]': 'accentVar'
 	}
 })
 export class HubBadgeComponent implements OnDestroy {
@@ -193,13 +192,13 @@ export class HubBadgeComponent implements OnDestroy {
 			.join(' ');
 	}
 
-	/** Exposes the ARIA button role only while the badge is interactive. */
-	protected get roleAttr(): string | null {
+	/** Exposes the ARIA button role on the content element while interactive. */
+	protected get actionRoleAttr(): string | null {
 		return this.interactive() ? 'button' : null;
 	}
 
-	/** Keyboard tab stop for interactive badges (removed while disabled). */
-	protected get tabIndexAttr(): string | null {
+	/** Keyboard tab stop of the toggle action (removed while disabled). */
+	protected get actionTabIndexAttr(): string | null {
 		if (!this.interactive()) {
 			return null;
 		}
@@ -212,10 +211,10 @@ export class HubBadgeComponent implements OnDestroy {
 	}
 
 	/**
-	 * Reflects the disabled state to assistive tech, mirroring `hub-chip`.
-	 * Only an interactive badge carries it: without `role="button"` there is no
-	 * control whose state could be disabled, and the dismiss button announces
-	 * its own through the native `disabled` attribute.
+	 * Reflects the disabled state of the toggle action to assistive tech. Only an
+	 * interactive badge carries it: without `role="button"` there is no control
+	 * whose state could be disabled, and the dismiss button announces its own
+	 * through the native `disabled` attribute.
 	 */
 	protected get ariaDisabledAttr(): string | null {
 		return this.interactive() && this.disabled() ? 'true' : null;
@@ -251,15 +250,9 @@ export class HubBadgeComponent implements OnDestroy {
 		this.removed.emit();
 	}
 
-	/**
-	 * Emits {@link selected} when an interactive badge is clicked. Clicks landing
-	 * on the dismiss button are ignored so removal never doubles as a toggle.
-	 */
-	protected handleHostClick(event: MouseEvent): void {
+	/** Emits {@link selected} when the toggle action of an interactive badge is clicked. */
+	protected handleActionClick(): void {
 		if (!this.interactive() || this.disabled()) {
-			return;
-		}
-		if ((event.target as HTMLElement | null)?.closest('.hub-badge__remove')) {
 			return;
 		}
 		this.selected.emit();
@@ -269,7 +262,7 @@ export class HubBadgeComponent implements OnDestroy {
 	 * Activates an interactive badge with the keyboard, mirroring native button
 	 * semantics (Enter and Space).
 	 */
-	protected handleHostKeydown(event: KeyboardEvent): void {
+	protected handleActionKeydown(event: KeyboardEvent): void {
 		if (!this.interactive() || this.disabled()) {
 			return;
 		}

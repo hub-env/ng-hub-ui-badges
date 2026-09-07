@@ -117,8 +117,11 @@ export class ExampleComponent {}
 
 Outputs: `removed`, `selected` (se emite al hacer clic / Enter / Espacio cuando `interactive`).
 
-Activa `interactive` para convertir el badge en un toggle `role="button"`; combínalo con
-`active` para reflejar el estado pulsado (`--hub-badge-active-bg`). `dotOverlay` fija el punto
+Activa `interactive` para convertir el badge en un toggle; combínalo con `active` para
+reflejar el estado pulsado (`--hub-badge-active-bg`). El rol, la parada de tabulación y
+`aria-pressed` van en el elemento de contenido del badge, no en el host, así que un badge
+`removable` mantiene su botón de descarte como control hermano en vez de anidarlo dentro
+del toggle. `dotOverlay` fija el punto
 de estado en una esquina (`dotPlacement`, desplazamiento vía `--hub-badge-overlay-offset`) en
 lugar del punto en línea.
 
@@ -147,7 +150,9 @@ Chip de filtro interactivo y conmutable. Reutiliza el contrato de acento del bad
 Outputs: `selectedChange`, `removed`, `chipClick`.
 
 Proyecta un icono o avatar mediante el slot `[hubChipLeading]`; la etiqueta es el contenido
-por defecto. El chip es un toggle `role="button"` con `aria-pressed` y Espacio/Enter.
+por defecto. El toggle es un `<button class="hub-chip__action">` de verdad —con `aria-pressed`,
+Espacio y Enter— y el botón de descarte es su hermano, de modo que ambas acciones se anuncian
+y se alcanzan por separado.
 
 ```html
 <hub-chip [(selected)]="onlyFailed" value="failed" color="danger">
