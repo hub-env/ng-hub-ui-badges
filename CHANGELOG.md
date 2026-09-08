@@ -1,3 +1,5 @@
+# ng-hub-ui-badges Changelog
+
 ## [22.7.0] - 2026-09-07
 
 ### Fixed
