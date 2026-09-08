@@ -1,8 +1,11 @@
-:where(.hub-chip-set) {
+// Token default at zero specificity, so any consumer rule wins. Declared on the host and
+// not on a global `.hub-chip-set`: a custom property inherits, and `--hub-chip-set-gap` is
+// read by the host's own `gap`.
+:where(:host) {
 	--hub-chip-set-gap: var(--hub-ref-space-2, 0.5rem);
 }
 
-.hub-chip-set {
+:host {
 	display: inline-flex;
 	flex-wrap: wrap;
 	align-items: center;

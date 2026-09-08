@@ -1,5 +1,28 @@
 # ng-hub-ui-badges Changelog
 
+## [22.7.1] - 2026-09-08
+
+### Changed
+
+- **`<hub-chip-set>` keeps its stylesheet to itself.** It carried `ViewEncapsulation.None` for no
+  reason of its own — it draws a flex row on its host and declares one token, `--hub-chip-set-gap`,
+  and neither needs to leave the component. `<hub-badge>` and `<hub-chip>` keep the exception,
+  because theirs is the second reason `CODING_RULES.md` allows: `hub-badge-color-rules()` is a
+  public mixin a consumer includes from their own sheet, and it emits the same plain `.hub-badge*`
+  selectors the built-in colours do — scope one side and the two stop being interchangeable. The set
+  has no such contract. Nothing about the set changes in specificity, either: `.hub-chip-set` and
+  `:host` both weigh (0,1,0), and the chips are projected content the sheet never reached anyway.
+  The only thing that stops working is markup of your own carrying the `hub-chip-set` class, which
+  used to pick up the flex row for free.
+
+### Added
+
+- **`ng-hub-ui-ds` is declared as an optional peer dependency** (`>=22.0.0`). Every colour and
+  spacing default in this library resolves through the `--hub-sys-*` / `--hub-ref-*` ladder, and the
+  manifest said nothing about it — so a consumer reading the package on npm could not tell that
+  installing the token package is what hands badges and chips the family palette and its dark mode.
+  It stays optional: each token carries a literal fallback.
+
 ## [22.7.0] - 2026-09-07
 
 ### Fixed

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, contentChildren, effect, input, model, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, contentChildren, effect, input, model } from '@angular/core';
 import { HubChipSelectionMode, HubChipSetApi, HUB_CHIP_SET } from '../../models/chip.types';
 import { HubChipComponent } from '../chip/chip.component';
 
@@ -17,7 +17,6 @@ import { HubChipComponent } from '../chip/chip.component';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: '<ng-content></ng-content>',
 	styleUrl: './chip-set.component.scss',
-	encapsulation: ViewEncapsulation.None,
 	host: {
 		class: 'hub-chip-set',
 		role: 'group'
