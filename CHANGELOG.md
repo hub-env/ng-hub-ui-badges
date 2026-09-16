@@ -1,6 +1,6 @@
 # ng-hub-ui-badges Changelog
 
-## [Unreleased]
+## [22.7.2] - 2026-09-16
 
 ### Changed
 
