@@ -15,6 +15,7 @@ Este paquete forma parte de [Hub UI](https://hubui.dev/en/), una colección de l
 - Docs: https://hubui.dev/en/badges/overview/
 - Ejemplos: https://hubui.dev/en/badges/examples/
 - Hub UI: https://hubui.dev/en/
+- Hub UI en GitHub (incidencias, roadmap y cómo contribuir): https://github.com/hub-env/hub-ui
 
 ## Familia de librerías `ng-hub-ui`
 
@@ -341,7 +342,7 @@ Si este proyecto te resulta útil y quieres apoyar su desarrollo, puedes invitar
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/carlosmorcillo)
 
-- **Incidencias**: [GitHub Issues](https://github.com/carlos-morcillo/ng-hub-ui-badges/issues)
+- **Incidencias**: [GitHub Issues](https://github.com/hub-env/hub-ui/issues)
 - **Autor**: [Carlos Morcillo](https://www.carlosmorcillo.com)
 
 ## Licencia
