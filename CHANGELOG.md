@@ -1,5 +1,13 @@
 # ng-hub-ui-badges Changelog
 
+## [22.7.3] - 2026-09-20
+
+### Changed
+
+- The npm keywords name the pieces the package ships — `badges`, `chip`, `chip-set`,
+  `filter-chips`, `status-dot`, `counter`, `label` — alongside `standalone`, `angular-library`
+  and `typescript`. Metadata only: no code, types or styles change.
+
 ## [22.7.2] - 2026-09-16
 
 ### Changed
