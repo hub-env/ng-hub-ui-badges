@@ -21,7 +21,18 @@
 		"status",
 		"ui-component",
 		"ng-hub-ui",
-		"signals"
+		"signals",
+		"badges",
+		"chip",
+		"chips",
+		"chip-set",
+		"filter-chips",
+		"status-dot",
+		"counter",
+		"label",
+		"standalone",
+		"angular-library",
+		"typescript"
 	],
 	"peerDependencies": {
 		"@angular/common": ">=21.0.0",
