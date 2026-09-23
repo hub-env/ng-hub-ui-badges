@@ -1,6 +1,6 @@
 {
 	"name": "ng-hub-ui-badges",
-	"version": "22.7.4",
+	"version": "22.8.0",
 	"description": "Semantic badges, status pills and removable filter tags for Angular, part of the ng-hub-ui ecosystem",
 	"license": "MIT",
 	"author": "Carlos Morcillo Fern\u00e1ndez <carlos.morcillo@me.com> (https://www.carlosmorcillo.com)",
@@ -35,8 +35,8 @@
 		"typescript"
 	],
 	"peerDependencies": {
-		"@angular/common": ">=17.2.0",
-		"@angular/core": ">=17.2.0",
+		"@angular/common": ">=17.3.0",
+		"@angular/core": ">=17.3.0",
 		"ng-hub-ui-ds": ">=22.0.0",
 		"ng-hub-ui-utils": ">=22.7.0"
 	},
