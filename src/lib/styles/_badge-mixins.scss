@@ -11,7 +11,7 @@
 // The badge reads a single per-component input, `--hub-badge-accent`, and derives
 // its whole role family from it AT RUNTIME (see badge.component.scss):
 //
-//   --hub-badge-accent-emphasis = color-mix(in oklch, accent 80%, ink)
+//   --hub-badge-accent-emphasis = accent steered into the theme's lightness window
 //   --hub-badge-accent-subtle   = color-mix(in oklch, accent 12%, surface)
 //   --hub-badge-accent-border   = color-mix(in oklch, accent 35%, surface)
 //   --hub-badge-accent-on       = grayscale contrast flip of the accent
@@ -30,7 +30,22 @@
 /// place — point `--hub-badge-accent` at any colour and the whole family
 /// recomputes live.
 @mixin hub-badge-accent-family() {
-	--hub-badge-accent-emphasis: color-mix(in oklch, var(--hub-badge-accent) 80%, var(--hub-sys-color-ink, #212529));
+	/**
+	 * The emphasis slot carries the label of a soft, outline, ghost or subtle badge — and of
+	 * every chip — so its luminosity is steered rather than mixed toward the ink.
+	 *
+	 * A percentage cannot darken a pale accent. Measured on the chip's own tinted surface,
+	 * the default amber came out at 2.22:1, the default cyan at 2.68:1 and `light` at
+	 * 1.63:1 — a word with no edge at all, and all three shipped that way with no formula a
+	 * consumer could reach. The theme's emphasis window leaves a dark accent untouched and
+	 * pulls a light one down to where it can carry a letter, keeping hue and chroma, so
+	 * warning stays amber. A dark theme sets the floor instead and the same clamp lifts
+	 * dark accents. Matches the `-emphasis` derivation in ng-hub-ui-ds and ng-hub-ui-buttons.
+	 */
+	--hub-badge-accent-emphasis: oklch(
+		from var(--hub-badge-accent)
+			clamp(var(--hub-sys-emphasis-lightness-min, 0), l, var(--hub-sys-emphasis-lightness-max, 0.45)) c h
+	);
 	--hub-badge-accent-subtle: color-mix(in oklch, var(--hub-badge-accent) 12%, var(--hub-sys-surface-page, #fff));
 	--hub-badge-accent-border: color-mix(in oklch, var(--hub-badge-accent) 35%, var(--hub-sys-surface-page, #fff));
 	// Contrast / on-color: grayscale flip driven by the accent's own lightness.

@@ -53,6 +53,10 @@
 	--hub-badge-transition: var(--hub-sys-transition-base, all 0.2s ease-in-out);
 	// Emphasised background used while the badge is `active` (interactive toggle).
 	--hub-badge-active-bg: var(--hub-badge-accent-emphasis);
+	// The label on that fill flips against the FILL, not against the accent: emphasis is
+	// steered into the theme's lightness window, so on a pale accent the fill is dark while
+	// the accent's own flip would still be near-black.
+	--hub-badge-active-color: oklch(from var(--hub-badge-active-bg) clamp(0, (0.62 - l) * 1000, 1) 0 h);
 	// Inset of the overlay status dot from the badge corner (both logical axes).
 	--hub-badge-overlay-offset: -0.25rem;
 }
@@ -101,6 +105,13 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	// `overflow: hidden` is here for the ellipsis, and it clips vertically as well as
+	// horizontally. With a line-height of 1 the line box is exactly the font size, so the
+	// tail of a `g` or a `p` fell outside it and was cut off — plain to see on a label like
+	// "Pending". The taller line box gives the descender room; the negative block margin
+	// hands the extra height straight back, so the pill keeps the size it has always had.
+	line-height: 1.35;
+	margin-block: -0.175em;
 }
 
 .hub-badge__dot {
@@ -272,7 +283,7 @@
 // Pressed / selected state — reads the dedicated active background slot.
 .hub-badge--active {
 	--hub-badge-bg: var(--hub-badge-active-bg);
-	--hub-badge-color: var(--hub-badge-accent-on);
+	--hub-badge-color: var(--hub-badge-active-color);
 	--hub-badge-border-color: var(--hub-badge-active-bg);
 }
 

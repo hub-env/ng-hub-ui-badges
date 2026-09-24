@@ -137,6 +137,13 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	// `overflow: hidden` is here for the ellipsis, and it clips vertically as well as
+	// horizontally. With a line-height of 1 the line box is exactly the font size, so the
+	// tail of a `g` or a `p` fell outside it and was cut off — plain to see on a label like
+	// "Pending". The taller line box gives the descender room; the negative block margin
+	// hands the extra height straight back, so the pill keeps the size it has always had.
+	line-height: 1.35;
+	margin-block: -0.175em;
 }
 
 .hub-chip__remove {

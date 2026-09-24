@@ -6,6 +6,31 @@ Read it alongside the [CHANGELOG](./CHANGELOG.md). The major version of this pac
 the supported Angular major, not semver, so a breaking change ships in a **minor** release
 and this file — not the version number — is the notice you get.
 
+## [22.9.0] - 2026-09-24
+
+### Every badge and chip label built on a pale accent changes colour
+
+- **Change**: `--hub-badge-accent-emphasis` — the label colour of a chip and of a soft, outline,
+  ghost or subtle badge — is no longer `color-mix(accent 80%, ink)`. It is the accent with its
+  lightness steered into the theme's emphasis window,
+  `oklch(from accent clamp(var(--hub-sys-emphasis-lightness-min, 0), l, var(--hub-sys-emphasis-lightness-max, 0.45)) c h)`.
+
+- **Why**: a percentage cannot darken a pale hue. The default `warning` chip measured 2.22:1 on
+  its own surface, `info` 2.68:1 and `light` 1.63:1, against the 4.5:1 WCAG AA asks of body text.
+  It is the same defect ng-hub-ui-ds and ng-hub-ui-buttons already corrected, and this is the same
+  correction.
+
+- **Impact — the label darkens, on every accent, not only the three that failed.** Hue and chroma
+  are untouched, so an amber chip is still amber; it is a deeper amber. A dark accent whose
+  lightness was already inside the window does not move. If a design depended on the old tone,
+  pin it: `--hub-badge-accent-emphasis: <your colour>` still wins, and so does widening the
+  window with `--hub-sys-emphasis-lightness-max`.
+
+- **`--hub-badge-active-color`** is new and now paints the label of a pressed interactive badge,
+  where `--hub-badge-accent-on` used to. Anyone who re-pointed `--hub-badge-accent-on` to
+  restyle that label has to move the override to the new token; `--hub-badge-accent-on` still
+  paints the solid badge and the selected chip.
+
 ## [22.8.0] - 2026-09-23
 
 ### Angular below 17.3.0 is no longer supported

@@ -1,5 +1,27 @@
 # ng-hub-ui-badges Changelog
 
+## [22.9.0] - 2026-09-24
+
+### Fixed
+
+- **A chip's label is readable again on every accent it ships with.** The `-emphasis` role that
+  paints the label of a chip, and of every soft, outline, ghost or subtle badge, was
+  `color-mix(accent 80%, ink)` — and a percentage cannot darken a pale hue. On the chip's own
+  tinted surface the default `warning` measured 2.22:1, `info` 2.68:1 and `light` 1.63:1, a word
+  with no edge at all, where WCAG AA asks 4.5:1. The role is now steered into the theme's
+  emphasis window (`--hub-sys-emphasis-lightness-min` / `-max`), which leaves a dark accent
+  untouched, pulls a light one down to where it can carry a letter and keeps hue and chroma, so
+  warning stays amber: the same nine now measure between 5.90:1 and 11.86:1. Any custom accent a
+  consumer points `--hub-badge-accent` at is covered by the same derivation. Colours change
+  visibly — see `BREAKING_CHANGES.md`.
+
+### Added
+
+- **`--hub-badge-active-color`** — the label of a pressed interactive badge. It used to read the
+  contrast flip of the *accent*, which on a pale accent is near-black while the fill it sits on
+  (the emphasis tone) is now dark. It flips against the fill instead. Override it to paint that
+  label yourself.
+
 ## [22.8.0] - 2026-09-23
 
 ### Changed

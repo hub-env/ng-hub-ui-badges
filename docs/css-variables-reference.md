@@ -22,9 +22,10 @@
 | `--hub-badge-focus-ring-color` | `var(--hub-sys-focus-ring-color, rgba(13, 110, 253, 0.25))` | Focus ring colour |
 | `--hub-badge-transition` | `var(--hub-sys-transition-base, all 0.2s ease-in-out)` | Transition |
 | `--hub-badge-active-bg` | `var(--hub-badge-accent-emphasis)` | Background of an interactive badge while `active` |
+| `--hub-badge-active-color` | `oklch(from var(--hub-badge-active-bg) clamp(0, (0.62 - l) * 1000, 1) 0 h)` | Label of an interactive badge while `active` — flipped against the fill, not against the accent |
 | `--hub-badge-overlay-offset` | `-0.25rem` | Corner inset of the overlay status dot (`dotOverlay`) |
 | `--hub-badge-accent` | `var(--hub-sys-color-primary, #0d6efd)` | Root semantic accent |
-| `--hub-badge-accent-emphasis` | `color-mix(in oklch, var(--hub-badge-accent) 80%, var(--hub-sys-color-ink, #212529))` | Emphasis role |
+| `--hub-badge-accent-emphasis` | `oklch(from var(--hub-badge-accent) clamp(var(--hub-sys-emphasis-lightness-min, 0), l, var(--hub-sys-emphasis-lightness-max, 0.45)) c h)` | Emphasis role — the accent steered into the theme's lightness window, so a pale accent still carries a label |
 | `--hub-badge-accent-subtle` | `color-mix(in oklch, var(--hub-badge-accent) 12%, var(--hub-sys-surface-page, #fff))` | Tinted surface role |
 | `--hub-badge-accent-border` | `color-mix(in oklch, var(--hub-badge-accent) 35%, var(--hub-sys-surface-page, #fff))` | Subtle border role |
 | `--hub-badge-accent-contrast` | `var(--hub-ref-color-white, #fff)` | Foreground on solid accent |
