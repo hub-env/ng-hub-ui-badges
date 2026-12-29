@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **This repository has moved.** The code of `ng-hub-ui-badges` lives in [`hub-ui`](https://github.com/hub-env/hub-ui/tree/main/projects/badges), with the other Hub UI packages. Issues and pull requests go there. The npm package is the same.
+
 # ng-hub-ui-badges
 
 [Español](./README.es.md) | **English**
